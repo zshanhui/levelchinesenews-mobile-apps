@@ -15,8 +15,7 @@ import {
   View,
   type TextInputKeyPressEvent,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { router, useFocusEffect, useNavigation } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import type { Theme } from '../../lib/theme';
 import { useTheme } from '../../lib/ThemeContext';
 import {
@@ -27,6 +26,7 @@ import {
   postWithTimeout,
 } from '../../lib/api';
 import { ArticleCard } from '../../lib/components/ArticleCard';
+import { dismissClipboardParseOffer } from '../../lib/components/ClipboardParseButton';
 import {
   listSavedArticles,
   migrateFromAsyncStorageIfNeeded,
@@ -34,11 +34,7 @@ import {
   type SavedArticleWithMeta,
 } from '../../lib/savedArticlesDb';
 import { showErrorFeedback } from '../../lib/showErrorFeedback';
-import {
-  MAX_DAILY_PARSES,
-  STORAGE_KEY_DAILY,
-  SUPPORTED_URLS,
-} from '../../lib/constants';
+import { SUPPORTED_URLS } from '../../lib/constants';
 import type { ArticleListItem, ScrapeResponse } from '../../lib/types';
 
 const translationInFlight = new Map<string, Promise<ArticleListItem | null>>();
@@ -61,30 +57,6 @@ function siteDisplayName(url: string): string {
     parts.pop();
   }
   return parts.join('.') || host;
-}
-
-function todayKey(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-async function getDailyCount(): Promise<number> {
-  try {
-    const raw = await AsyncStorage.getItem(STORAGE_KEY_DAILY);
-    if (!raw) return 0;
-    const data = JSON.parse(raw);
-    if (data.date !== todayKey()) return 0;
-    return data.count ?? 0;
-  } catch {
-    return 0;
-  }
-}
-
-async function incrementDailyCount(): Promise<number> {
-  const date = todayKey();
-  const current = await getDailyCount();
-  const next = current + 1;
-  await AsyncStorage.setItem(STORAGE_KEY_DAILY, JSON.stringify({ date, count: next }));
-  return next;
 }
 
 type TabKey = 'parse' | 'my-articles';
@@ -117,7 +89,6 @@ export default function CreateScreen() {
   const [myArticlesReadFilter, setMyArticlesReadFilter] =
     useState<MyArticlesReadFilter>('unread');
   const [savedArticlesLoadError, setSavedArticlesLoadError] = useState<string | null>(null);
-  const [dailyCount, setDailyCount] = useState(0);
   const [inputFocused, setInputFocused] = useState(false);
 
   const navigation = useNavigation();
@@ -166,10 +137,6 @@ export default function CreateScreen() {
     [t],
   );
  
-  useEffect(() => {
-    getDailyCount().then(setDailyCount);
-  }, []);
-
   useEffect(() => {
     urlRef.current = url;
   }, [url]);
@@ -232,13 +199,12 @@ export default function CreateScreen() {
       });
       return () => {
         cancelled = true;
+        setUrl('');
       };
     }, []),
   );
 
-  const remaining = MAX_DAILY_PARSES - dailyCount;
-  const limitReached = remaining <= 0;
-  const parseDisabled = limitReached || loading || !url.trim();
+  const parseDisabled = loading || !url.trim();
 
   useEffect(() => {
     if (!loading) {
@@ -249,9 +215,13 @@ export default function CreateScreen() {
     return () => clearTimeout(id);
   }, [loading]);
 
-  const handleFetch = async () => {
-    const trimmed = url.trim();
-    if (!trimmed || limitReached) return;
+  const handleFetch = async (rawUrl?: string) => {
+    const fromArg = typeof rawUrl === 'string' ? rawUrl : undefined;
+    const trimmed = (fromArg ?? url).trim();
+    if (!trimmed) return;
+    if (fromArg) setUrl(trimmed);
+    setActiveTab('parse');
+    setLastParsed(null);
     setLoading(true);
     setError(null);
     try {
@@ -261,10 +231,6 @@ export default function CreateScreen() {
         undefined,
         envConfig.tempAdminAccessWriteKey ? { 'X-Admin-Key': envConfig.tempAdminAccessWriteKey } : undefined,
       );
-      if (!result.existing) {
-        const newCount = await incrementDailyCount();
-        setDailyCount(newCount);
-      }
       setLastParsed(result);
       setSavedArticlesLoadError(null);
       setMyArticles((prev) => {
@@ -276,8 +242,25 @@ export default function CreateScreen() {
       setError(getUserFriendlyErrorMessage(err, t('somethingWentWrong')));
     } finally {
       setLoading(false);
+      setUrl((current) => (current.trim() === trimmed ? '' : current));
     }
   };
+
+  const { parseUrl: parseUrlParam } = useLocalSearchParams<{ parseUrl?: string | string[] }>();
+  const appliedParseUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const raw = Array.isArray(parseUrlParam) ? parseUrlParam[0] : parseUrlParam;
+    const next = raw?.trim() ?? '';
+    if (!next) {
+      appliedParseUrlRef.current = null;
+      return;
+    }
+    if (appliedParseUrlRef.current === next) return;
+    appliedParseUrlRef.current = next;
+    router.setParams({ parseUrl: undefined });
+    void handleFetch(next);
+  }, [parseUrlParam]);
 
   const handleReset = () => {
     setLastParsed(null);
@@ -326,7 +309,10 @@ export default function CreateScreen() {
         <Pressable
           key={tab}
           style={[styles.tab, activeTab === tab && styles.tabActive]}
-          onPress={() => setActiveTab(tab)}
+          onPress={() => {
+            if (tab !== 'parse') setUrl('');
+            setActiveTab(tab);
+          }}
         >
           <Text
             style={[
@@ -455,23 +441,26 @@ export default function CreateScreen() {
       >
         <ScrollView
           style={styles.flex}
-          contentContainerStyle={styles.parseScrollContent}
+          contentContainerStyle={[
+            styles.parseScrollContent,
+            !lastParsed && styles.parseScrollContentCentered,
+          ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.parseContent}>
+          <View style={[styles.parseContent, !lastParsed && styles.parseContentCentered]}>
             {!lastParsed ? (
-              <View style={styles.parsePanel}>
+              <View>
                 <Text style={styles.parseTitle}>{t('enterUrl')}</Text>
 
                 <Pressable
                   style={[
                     styles.inputShell,
                     inputFocused && styles.inputShellFocused,
-                    (limitReached || loading) && styles.inputShellDisabled,
+                    loading && styles.inputShellDisabled,
                   ]}
                   onPress={() => urlInputRef.current?.focus()}
-                  disabled={limitReached || loading}
+                  disabled={loading}
                 >
                   <TextInput
                     ref={urlInputRef}
@@ -486,25 +475,36 @@ export default function CreateScreen() {
                     autoCapitalize="none"
                     autoCorrect={false}
                     keyboardType="url"
-                    editable={!limitReached && !loading}
+                    editable={!loading}
                     multiline
-                    numberOfLines={3}
+                    numberOfLines={5}
                     scrollEnabled={false}
                     blurOnSubmit
                     returnKeyType="done"
                   />
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.button,
+                      parseDisabled && styles.buttonDisabled,
+                      pressed && !parseDisabled && styles.buttonPressed,
+                    ]}
+                    onPress={() => {
+                      dismissClipboardParseOffer();
+                      void handleFetch();
+                    }}
+                    disabled={parseDisabled}
+                    accessibilityLabel={t('parseArticleUrl')}
+                  >
+                    <Ionicons
+                      name="cloud-download-outline"
+                      size={16}
+                      color={parseDisabled ? theme.textMuted : '#fff'}
+                    />
+                    <Text style={[styles.buttonText, parseDisabled && styles.buttonTextDisabled]}>
+                      {loading ? t('fetching') : t('parse')}
+                    </Text>
+                  </Pressable>
                 </Pressable>
-
-                <Text
-                  style={[
-                    styles.dailyLimit,
-                    limitReached && styles.dailyLimitWarning,
-                  ]}
-                >
-                  {limitReached
-                    ? t('dailyLimitReached')
-                    : t('parsesRemaining', { remaining, max: MAX_DAILY_PARSES })}
-                </Text>
 
                 {error && (
                   <View style={styles.errorBanner}>
@@ -516,22 +516,6 @@ export default function CreateScreen() {
                     <Text style={styles.errorText}>{error}</Text>
                   </View>
                 )}
-
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.button,
-                    parseDisabled && styles.buttonDisabled,
-                    pressed && !parseDisabled && styles.buttonPressed,
-                  ]}
-                  onPress={handleFetch}
-                  disabled={parseDisabled}
-                  accessibilityLabel={t('parseArticleUrl')}
-                >
-                  <Ionicons name="cloud-download-outline" size={16} color="#fff" />
-                  <Text style={styles.buttonText}>
-                    {loading ? t('fetching') : t('parse')}
-                  </Text>
-                </Pressable>
 
                 {loading && (
                   <View style={styles.loadingPanel}>
@@ -613,6 +597,11 @@ function createStyles(theme: Theme) {
       paddingTop: 24,
       paddingBottom: 32,
     },
+    parseScrollContentCentered: {
+      justifyContent: 'center',
+      paddingTop: 32,
+      paddingBottom: 32,
+    },
     parseContent: {
       flexGrow: 1,
       width: '100%',
@@ -620,23 +609,21 @@ function createStyles(theme: Theme) {
       alignSelf: 'center',
       gap: 18,
     },
-    parsePanel: {
-      borderRadius: 22,
-      borderWidth: 1,
-      borderColor: theme.border,
-      backgroundColor: theme.surfaceElevated,
-      padding: 20,
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: Platform.OS === 'ios' ? 0.08 : 0.18,
-      shadowRadius: 18,
-      elevation: 3,
+    parseContentCentered: {
+      flexGrow: 0,
     },
     parseTitle: {
-      fontSize: 24,
-      fontWeight: '700',
+      fontSize: 16,
+      fontWeight: '500',
+      fontFamily: Platform.select({
+        ios: 'Georgia',
+        android: 'serif',
+        default: 'Georgia',
+      }),
       color: theme.text,
-      marginBottom: 18,
+      textAlign: 'center',
+      textDecorationLine: 'underline',
+      marginBottom: 14,
     },
     tabBar: {
       flexDirection: 'row',
@@ -723,23 +710,15 @@ function createStyles(theme: Theme) {
       opacity: 0.65,
     },
     input: {
-      minHeight: 92,
-      maxHeight: 128,
-      paddingVertical: 10,
+      minHeight: 148,
+      maxHeight: 220,
+      paddingTop: 10,
+      paddingBottom: 52,
       fontSize: 16,
       lineHeight: 24,
       color: theme.text,
       backgroundColor: 'transparent',
       textAlignVertical: 'top',
-    },
-    dailyLimit: {
-      fontSize: 13,
-      lineHeight: 18,
-      color: theme.textMuted,
-      marginBottom: 14,
-    },
-    dailyLimitWarning: {
-      color: theme.error,
     },
     errorBanner: {
       flexDirection: 'row',
@@ -760,6 +739,10 @@ function createStyles(theme: Theme) {
       color: theme.error,
     },
     button: {
+      position: 'absolute',
+      right: 10,
+      bottom: 10,
+      width: '35%',
       minHeight: 43,
       borderRadius: 13,
       backgroundColor: theme.accent,
@@ -773,7 +756,7 @@ function createStyles(theme: Theme) {
       backgroundColor: theme.accentPressed,
     },
     buttonDisabled: {
-      backgroundColor: theme.textMuted,
+      backgroundColor: theme.border,
     },
     buttonText: {
       fontSize: 12,
@@ -781,6 +764,9 @@ function createStyles(theme: Theme) {
       color: '#fff',
       textTransform: 'uppercase',
       letterSpacing: 0.5,
+    },
+    buttonTextDisabled: {
+      color: theme.textMuted,
     },
     loadingPanel: {
       marginTop: 14,

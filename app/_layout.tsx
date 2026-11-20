@@ -9,6 +9,7 @@ import { getOrCreateInstallationId } from '../lib/localDatabase';
 import { setMonitoringInstallationId } from '../lib/monitoring';
 import { NativeLanguageProvider } from '../lib/NativeLanguageContext';
 import { I18nSync } from '../lib/i18n/I18nSync';
+import { ClipboardParseButton } from '../lib/components/ClipboardParseButton';
 import { ThemeProvider, useTheme } from '../lib/ThemeContext';
 import { useRestoreArticleOnLaunch } from '../lib/useRestoreArticleOnLaunch';
 import { Stack, useNavigationContainerRef } from 'expo-router';
@@ -36,14 +37,17 @@ function RootContent() {
       <NativeLanguageProvider>
         <FontProvider>
           <I18nSync />
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="article/[id]" options={{ headerShown: false }} />
-            <Stack.Screen name="settings" options={{ headerShown: false }} />
-            <Stack.Screen name="learn" options={{ headerShown: false }} />
-            <Stack.Screen name="dictionary-settings" />
-            <Stack.Screen name="+not-found" />
-          </Stack>
+          <View style={webGateStyles.appRoot}>
+            <Stack>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="article/[id]" options={{ headerShown: false }} />
+              <Stack.Screen name="settings" options={{ headerShown: false }} />
+              <Stack.Screen name="learn" options={{ headerShown: false }} />
+              <Stack.Screen name="dictionary-settings" />
+              <Stack.Screen name="+not-found" />
+            </Stack>
+            <ClipboardParseButton />
+          </View>
         </FontProvider>
       </NativeLanguageProvider>
     </>
@@ -84,6 +88,9 @@ function RootLayout() {
 }
 
 const webGateStyles = StyleSheet.create({
+  appRoot: {
+    flex: 1,
+  },
   root: {
     flex: 1,
     justifyContent: 'center',
