@@ -81,6 +81,8 @@ export function useArticles(
   const simplifiedRef = useRef(simplified);
   /** `undefined` = effect never ran; then stable key `null` | string for list query identity. */
   const listQueryKeyRef = useRef<string | null | undefined>(undefined);
+  /** Drops stale `loadInitial` results when the topic/length filter changes mid-request. */
+  const listLoadGen = useRef(0);
 
   useEffect(() => {
     tagsFilterRef.current = tagsFilter;
@@ -101,7 +103,7 @@ export function useArticles(
 
   const hasMore = lastPageLen === PAGE_SIZE;
 
-  const fetchPage = useCallback(async (pageNum: number, append: boolean) => {
+  const fetchPage = useCallback(async (pageNum: number, append: boolean, gen?: number) => {
     const filtered = isFilteredList(
       tagsFilterRef.current,
       lengthFilterRef.current,
@@ -138,6 +140,9 @@ export function useArticles(
         ARTICLE_REQUEST_TIMEOUT_MS,
         Object.keys(headers).length ? headers : undefined,
       );
+      if (gen !== undefined && gen !== listLoadGen.current) {
+        return data;
+      }
       setUsingCache(false);
       setCachedAt(null);
       const newItems = append
@@ -148,10 +153,13 @@ export function useArticles(
       setLastPageLen(data.items.length);
       setPage(data.page);
       if (!filtered) {
-        saveCachedList(deduped, PAGE_SIZE).catch(() => {});
+        saveCachedList(deduped, PAGE_SIZE).catch(() => { });
       }
       return data;
     } catch (err) {
+      if (gen !== undefined && gen !== listLoadGen.current) {
+        throw err;
+      }
       if (
         isFilteredList(
           tagsFilterRef.current,
@@ -181,6 +189,7 @@ export function useArticles(
   }, []);
 
   const loadInitial = useCallback(async () => {
+    const gen = ++listLoadGen.current;
     setError(null);
     let hasItems = itemsRef.current.length > 0;
     if (
@@ -192,6 +201,7 @@ export function useArticles(
       )
     ) {
       const cached = await loadCachedList();
+      if (gen !== listLoadGen.current) return;
       if (cached && cached.items.length > 0) {
         setUsingCache(true);
         setCachedAt(cached.cachedAt);
@@ -209,8 +219,9 @@ export function useArticles(
       setLoading(true);
     }
     try {
-      await fetchPage(1, false);
+      await fetchPage(1, false, gen);
     } catch (err) {
+      if (gen !== listLoadGen.current) return;
       setError(getUserFriendlyErrorMessage(err, t('failedToLoadArticles')));
       if (!hasItems) {
         setItems([]);
@@ -220,9 +231,24 @@ export function useArticles(
         setCachedAt(null);
       }
     } finally {
-      setLoading(false);
+      if (gen === listLoadGen.current) {
+        setLoading(false);
+      }
     }
   }, [fetchPage, t]);
+
+  const clearListForReload = useCallback(() => {
+    // Clear the ref immediately. `loadInitial` reads it before this render's
+    // `items` state lands, and a stale non-empty ref skips `setLoading(true)`,
+    // which shows the empty state while the filtered request is in flight.
+    itemsRef.current = [];
+    setItems([]);
+    setLastPageLen(0);
+    setUsingCache(false);
+    setCachedAt(null);
+    setError(null);
+    setLoading(true);
+  }, []);
 
   useEffect(() => {
     const key = listQueryKey(tagsFilter, lengthFilter, simplified);
@@ -231,10 +257,7 @@ export function useArticles(
     if (prevKey === undefined) {
       listQueryKeyRef.current = key;
       if (key !== null) {
-        setItems([]);
-        setLastPageLen(0);
-        setUsingCache(false);
-        setCachedAt(null);
+        clearListForReload();
         void loadInitial();
       }
       return;
@@ -245,12 +268,9 @@ export function useArticles(
     }
 
     listQueryKeyRef.current = key;
-    setItems([]);
-    setLastPageLen(0);
-    setUsingCache(false);
-    setCachedAt(null);
+    clearListForReload();
     void loadInitial();
-  }, [tagsFilter, lengthFilter, simplified, loadInitial]);
+  }, [tagsFilter, lengthFilter, simplified, loadInitial, clearListForReload]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -309,7 +329,7 @@ export function useArticles(
         simplifiedRef.current,
       )
     ) {
-      updateCachedArticle(id, patch).catch(() => {});
+      updateCachedArticle(id, patch).catch(() => { });
     }
   }, []);
 

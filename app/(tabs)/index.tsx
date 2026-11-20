@@ -1,7 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { articleTopicDisplayLabel } from '../../lib/articleTopicLabels';
 import { useTranslation } from '../../lib/i18n';
+import { useNativeLanguage } from '../../lib/NativeLanguageContext';
 import { generateArticleSummary } from '../../lib/api';
 import type { ArticleListItem } from '../../lib/types';
 import {
@@ -9,7 +12,6 @@ import {
   FlatList,
   Pressable,
   RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -32,6 +34,7 @@ const translationInFlight = new Map<string, Promise<ArticleListItem | null>>();
 
 export default function ArticlesListScreen() {
   const { theme } = useTheme();
+  const { nativeLanguage } = useNativeLanguage();
   const { fancyDisplayFontStyle } = useFont();
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -106,17 +109,21 @@ export default function ArticlesListScreen() {
     };
   }, []);
 
+  const clearTopicFilter = useCallback(() => {
+    setActiveTopicKey(null);
+    setTopicFilterTags(null);
+    if (topicCloseTimerRef.current) {
+      clearTimeout(topicCloseTimerRef.current);
+      topicCloseTimerRef.current = null;
+    }
+  }, []);
+
   const onTopicSelect = useCallback(
     (topicKey: string, tags: string[]) => {
       const topicActive =
         topicFilterTags !== null && topicFilterTags.length > 0;
       if (topicActive && activeTopicKey === topicKey) {
-        setActiveTopicKey(null);
-        setTopicFilterTags(null);
-        if (topicCloseTimerRef.current) {
-          clearTimeout(topicCloseTimerRef.current);
-          topicCloseTimerRef.current = null;
-        }
+        clearTopicFilter();
         closeFilterSheet();
         return;
       }
@@ -130,7 +137,7 @@ export default function ArticlesListScreen() {
         closeFilterSheet();
       }, 1000);
     },
-    [activeTopicKey, closeFilterSheet, topicFilterTags],
+    [activeTopicKey, clearTopicFilter, closeFilterSheet, topicFilterTags],
   );
 
   const onSelectLength = useCallback((bucket: ArticleLengthBucket) => {
@@ -244,24 +251,60 @@ export default function ArticlesListScreen() {
   const showListSkeleton =
     (loading && items.length === 0) || sortReloading || refreshing;
 
-  if (showListSkeleton) {
-    return <ArticleListSkeleton />;
-  }
+  const activeFilterLabel = useMemo(() => {
+    if (!activeTopicKey || !topicFilterTags?.length) return null;
+    return articleTopicDisplayLabel(activeTopicKey, nativeLanguage);
+  }, [activeTopicKey, nativeLanguage, topicFilterTags]);
 
-  if (error && items.length === 0) {
-    return (
-      <View style={styles.centerContainer}>
-        <Ionicons name="cloud-offline-outline" size={48} color={theme.textMuted} />
-        <Text style={styles.errorText}>{error}</Text>
-        <Pressable style={styles.retryButton} onPress={loadInitial}>
-          <Text style={styles.retryButtonText}>{t('retry')}</Text>
-        </Pressable>
-      </View>
-    );
-  }
+  const activeFilterChip = activeFilterLabel ? (
+    <View style={styles.activeFilterRow}>
+      <Pressable
+        onPress={() => {
+          void Haptics.selectionAsync().catch(() => {});
+          clearTopicFilter();
+        }}
+        style={({ pressed }) => [
+          styles.activeFilterChip,
+          pressed && styles.activeFilterChipPressed,
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel={activeFilterLabel}
+      >
+        <Text style={styles.activeFilterLabel}>{activeFilterLabel}</Text>
+        <Ionicons name="close" size={14} color={theme.accent} />
+      </Pressable>
+    </View>
+  ) : null;
 
-  return (
-    <>
+  const filterShelve = (
+    <ArticleListFilterShelve
+      visible={filterSheetOpen}
+      onRequestClose={closeFilterSheet}
+      orderBy={orderBy}
+      onSelectOrderBy={(next) => {
+        void setOrderBy(next);
+        closeFilterSheet();
+      }}
+      lengthFilter={lengthFilter}
+      onSelectLength={onSelectLength}
+      activeTopicKey={activeTopicKey}
+      onTopicSelect={onTopicSelect}
+      simplified={simplifiedFilter}
+      onToggleSimplified={onToggleSimplified}
+    />
+  );
+
+  const listBody = showListSkeleton ? (
+    <ArticleListSkeleton />
+  ) : error && items.length === 0 ? (
+    <View style={styles.centerContainer}>
+      <Ionicons name="cloud-offline-outline" size={48} color={theme.textMuted} />
+      <Text style={styles.errorText}>{error}</Text>
+      <Pressable style={styles.retryButton} onPress={loadInitial}>
+        <Text style={styles.retryButtonText}>{t('retry')}</Text>
+      </Pressable>
+    </View>
+  ) : (
     <FlatList
       style={styles.list}
       data={items}
@@ -321,22 +364,17 @@ export default function ArticlesListScreen() {
       }
       showsVerticalScrollIndicator={false}
     />
-    <ArticleListFilterShelve
-      visible={filterSheetOpen}
-      onRequestClose={closeFilterSheet}
-      orderBy={orderBy}
-      onSelectOrderBy={(next) => {
-        void setOrderBy(next);
-        closeFilterSheet();
-      }}
-      lengthFilter={lengthFilter}
-      onSelectLength={onSelectLength}
-      activeTopicKey={activeTopicKey}
-      onTopicSelect={onTopicSelect}
-      simplified={simplifiedFilter}
-      onToggleSimplified={onToggleSimplified}
-    />
-    </>
+  );
+
+  const hideClosedShelve =
+    showListSkeleton || (Boolean(error) && items.length === 0);
+
+  return (
+    <View style={styles.screen}>
+      {activeFilterChip}
+      {listBody}
+      {hideClosedShelve && !filterSheetOpen ? null : filterShelve}
+    </View>
   );
 }
 
@@ -377,6 +415,36 @@ function createStyles(theme: Theme) {
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
+  },
+  screen: {
+    flex: 1,
+    backgroundColor: theme.background,
+  },
+  activeFilterRow: {
+    flexDirection: 'row',
+    paddingTop: 10,
+    paddingBottom: 2,
+    paddingHorizontal: 12,
+  },
+  activeFilterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 4,
+    paddingLeft: 12,
+    paddingRight: 8,
+    borderRadius: 6,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.accent,
+    backgroundColor: theme.etchedBg,
+  },
+  activeFilterChipPressed: {
+    opacity: 0.82,
+  },
+  activeFilterLabel: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: theme.accent,
   },
   list: {
     flex: 1,
