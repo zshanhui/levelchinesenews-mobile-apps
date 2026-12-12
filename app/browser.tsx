@@ -45,11 +45,16 @@ const DEFAULT_URL = 'https://www.zaobao.com';
 const LOAD_STALL_MS = 12_000;
 /** Posted by the injected probe once real page content exists. */
 const READY_MESSAGE = 'lcn-webview-ready';
-/** Chromium's own network-error page uses this id; it is not real content. */
+/** Chromium's own network-error page is not real content; never report ready for it. */
 const READY_PROBE_JS = `
 (function () {
   try {
+    var body = document.body;
+    if (!body) return true;
     if (document.getElementById('main-frame-error')) return true;
+    var text = (body.innerText || '').slice(0, 600);
+    if (text.indexOf('net::ERR') !== -1) return true;
+    if (!text.trim() && !document.querySelector('img,canvas,video,iframe')) return true;
     window.ReactNativeWebView.postMessage('${READY_MESSAGE}');
   } catch (e) {}
   return true;
@@ -103,7 +108,12 @@ export default function BrowserScreen() {
     }, LOAD_STALL_MS);
   }, []);
 
-  useEffect(() => clearStallTimer, [clearStallTimer]);
+  useEffect(() => {
+    // A blocked host can hang before the navigation ever commits, in which case
+    // onLoadStart never fires — arm from mount so the watchdog always runs.
+    armStallTimer();
+    return () => clearStallTimer();
+  }, [armStallTimer, clearStallTimer]);
 
   /** Android hardware back walks WebView history before leaving the screen. */
   useEffect(() => {
@@ -151,6 +161,13 @@ export default function BrowserScreen() {
   const onNavigationStateChange = useCallback((nav: WebViewNavigation) => {
     setCurrentUrl(nav.url);
     setCanGoBack(nav.canGoBack);
+    // `injectedJavaScript` only runs on full document loads, so single-page-app
+    // route changes (thepaper's mobile site) would never confirm readiness and
+    // the stall watchdog would blank a perfectly good page. Ask the document
+    // that is actually on screen instead.
+    if (!nav.loading && /^https?:\/\//i.test(nav.url)) {
+      setTimeout(() => webRef.current?.injectJavaScript(READY_PROBE_JS), 120);
+    }
   }, []);
 
   /**
