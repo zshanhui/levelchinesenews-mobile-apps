@@ -4,7 +4,11 @@ import { NativeLanguage } from './nativeLanguage';
  * Chinese topic keys from `GET /articles/topics` → English UI labels.
  * Keep in sync with `lcn-read-service/app/utils/tags.py` `TOPIC_TAGS` keys.
  */
+/** Pinned beside the Simplified list view, not shown in the topic grid. */
+export const ALL_TECH_TOPIC_KEY = '全科技';
+
 export const ARTICLE_TOPIC_LABEL_EN: Record<string, string> = {
+  全科技: 'All Tech',
   AI时代: 'AI Era',
   AI行业: 'AI Industry',
   汽车行业: 'Automotive',

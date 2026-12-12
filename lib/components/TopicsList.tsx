@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import {
+  ALL_TECH_TOPIC_KEY,
   articleTopicDisplayLabel,
   formatTopicChipLabel,
 } from '../articleTopicLabels';
@@ -51,7 +52,7 @@ export function TopicsList({ activeTopicKey, onTopicSelect }: TopicsListProps) {
   /** Same order as `GET /articles/topics` JSON object keys (e.g. `AI时代` first). */
   const entries = useMemo(() => {
     if (!topics) return [];
-    return Object.entries(topics);
+    return Object.entries(topics).filter(([topic]) => topic !== ALL_TECH_TOPIC_KEY);
   }, [topics]);
 
   const rows = useMemo(() => {

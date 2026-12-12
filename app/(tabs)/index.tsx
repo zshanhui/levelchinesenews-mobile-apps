@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { articleTopicDisplayLabel } from '../../lib/articleTopicLabels';
+import { ALL_TECH_TOPIC_KEY, articleTopicDisplayLabel } from '../../lib/articleTopicLabels';
 import { useTranslation } from '../../lib/i18n';
 import { useNativeLanguage } from '../../lib/NativeLanguageContext';
 import { generateArticleSummary } from '../../lib/api';
@@ -10,8 +10,10 @@ import type { ArticleListItem } from '../../lib/types';
 import {
   ActivityIndicator,
   FlatList,
+  PanResponder,
   Pressable,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -22,15 +24,33 @@ import { CacheIndicator } from '../../lib/components/CacheIndicator';
 import { ArticleCard } from '../../lib/components/ArticleCard';
 import {
   getReadStatesForArticleIds,
+  listSavedArticles,
+  migrateFromAsyncStorageIfNeeded,
   upsertSavedArticle,
+  type SavedArticleWithMeta,
 } from '../../lib/savedArticlesDb';
 import type { ArticleLengthBucket } from '../../lib/articleLength';
 import { useFont } from '../../lib/FontContext';
+import { useArticleTopics } from '../../lib/useArticleTopics';
 import { useArticles } from '../../lib/useArticles';
 import type { Theme } from '../../lib/theme';
 import { useTheme } from '../../lib/ThemeContext';
 
 const translationInFlight = new Map<string, Promise<ArticleListItem | null>>();
+
+type ArticleListView = 'latest' | 'mine' | 'simplified' | 'tech';
+
+const ARTICLE_LIST_VIEWS: {
+  key: ArticleListView;
+  labelKey?: 'articleListLatest' | 'articleListMine' | 'articleListSimplified';
+}[] = [
+  { key: 'latest', labelKey: 'articleListLatest' },
+  { key: 'mine', labelKey: 'articleListMine' },
+  { key: 'simplified', labelKey: 'articleListSimplified' },
+  { key: 'tech' },
+];
+
+const VIEW_SWITCH_LOADING_MS = 500;
 
 export default function ArticlesListScreen() {
   const { theme } = useTheme();
@@ -61,6 +81,7 @@ export default function ArticlesListScreen() {
     appliedTagParamRef.current = tag;
     setActiveTopicKey(tag);
     setTopicFilterTags([tag]);
+    setSimplifiedFilter(false);
     router.setParams({ tag: undefined });
   }, [tagParam]);
 
@@ -81,12 +102,26 @@ export default function ArticlesListScreen() {
     loadMore,
     updateArticle,
   } = useArticles(topicFilterTags, lengthFilter, simplifiedFilter);
+  const { topics } = useArticleTopics();
+  const topicsRef = useRef(topics);
+  topicsRef.current = topics;
 
   const [readByArticleId, setReadByArticleId] = useState<Record<string, boolean>>(
     {},
   );
+  const [listView, setListView] = useState<ArticleListView>('latest');
+  const [viewSwitching, setViewSwitching] = useState(false);
+  const [savedUnread, setSavedUnread] = useState<SavedArticleWithMeta[]>([]);
+  const [savedReady, setSavedReady] = useState(false);
+  const [savedRefreshing, setSavedRefreshing] = useState(false);
+  const [savedLoadError, setSavedLoadError] = useState<string | null>(null);
   const itemsRef = useRef(items);
   itemsRef.current = items;
+  const savedUnreadRef = useRef(savedUnread);
+  savedUnreadRef.current = savedUnread;
+  const listViewRef = useRef(listView);
+  listViewRef.current = listView;
+  const viewSwitchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const filterActive =
     (topicFilterTags !== null && topicFilterTags.length > 0) ||
@@ -101,14 +136,6 @@ export default function ArticlesListScreen() {
     setFilterSheetOpen(false);
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (topicCloseTimerRef.current) {
-        clearTimeout(topicCloseTimerRef.current);
-      }
-    };
-  }, []);
-
   const clearTopicFilter = useCallback(() => {
     setActiveTopicKey(null);
     setTopicFilterTags(null);
@@ -118,15 +145,108 @@ export default function ArticlesListScreen() {
     }
   }, []);
 
+  const selectListView = useCallback((
+    key: ArticleListView,
+    opts?: { keepSheet?: boolean },
+  ) => {
+    if (key === 'simplified') {
+      setSimplifiedFilter(true);
+      clearTopicFilter();
+      setLengthFilter(null);
+    } else if (key === 'tech') {
+      setSimplifiedFilter(false);
+      setActiveTopicKey(ALL_TECH_TOPIC_KEY);
+      const tags = topicsRef.current?.[ALL_TECH_TOPIC_KEY];
+      if (tags?.length) setTopicFilterTags(tags);
+    } else if (key === 'latest') {
+      setSimplifiedFilter(false);
+      if (listViewRef.current === 'tech') clearTopicFilter();
+    }
+    if (key === listViewRef.current) return;
+    void Haptics.selectionAsync().catch(() => {});
+    if (key !== 'latest' && !opts?.keepSheet) closeFilterSheet();
+    listViewRef.current = key;
+    setListView(key);
+    setViewSwitching(true);
+    if (viewSwitchTimerRef.current) clearTimeout(viewSwitchTimerRef.current);
+    viewSwitchTimerRef.current = setTimeout(() => {
+      viewSwitchTimerRef.current = null;
+      setViewSwitching(false);
+    }, VIEW_SWITCH_LOADING_MS);
+  }, [clearTopicFilter, closeFilterSheet]);
+
+  const listSwipeResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_, g) =>
+          Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderRelease: (_, g) => {
+          const index = ARTICLE_LIST_VIEWS.findIndex(
+            (view) => view.key === listViewRef.current,
+          );
+          if (index < 0) return;
+          // Pulling the list left opens the view on its right.
+          const toTheRight = g.dx < -48 || (g.vx < -0.55 && g.dx < -16);
+          const toTheLeft = g.dx > 48 || (g.vx > 0.55 && g.dx > 16);
+          if (toTheRight && index < ARTICLE_LIST_VIEWS.length - 1) {
+            selectListView(ARTICLE_LIST_VIEWS[index + 1].key);
+          } else if (toTheLeft && index > 0) {
+            selectListView(ARTICLE_LIST_VIEWS[index - 1].key);
+          }
+        },
+      }),
+    [selectListView],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (topicCloseTimerRef.current) {
+        clearTimeout(topicCloseTimerRef.current);
+      }
+      if (viewSwitchTimerRef.current) {
+        clearTimeout(viewSwitchTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (listView !== 'tech') return;
+    const tags = topics?.[ALL_TECH_TOPIC_KEY];
+    if (!tags?.length) return;
+    setActiveTopicKey(ALL_TECH_TOPIC_KEY);
+    setSimplifiedFilter(false);
+    setTopicFilterTags((prev) =>
+      prev &&
+      prev.length === tags.length &&
+      prev.every((tag, i) => tag === tags[i])
+        ? prev
+        : tags,
+    );
+  }, [listView, topics]);
+
   const onTopicSelect = useCallback(
     (topicKey: string, tags: string[]) => {
       const topicActive =
         topicFilterTags !== null && topicFilterTags.length > 0;
+      if (topicKey === ALL_TECH_TOPIC_KEY) {
+        if (topicActive && activeTopicKey === topicKey) {
+          selectListView('latest');
+          clearTopicFilter();
+          closeFilterSheet();
+          return;
+        }
+        selectListView('tech');
+        closeFilterSheet();
+        return;
+      }
+      selectListView('latest');
       if (topicActive && activeTopicKey === topicKey) {
         clearTopicFilter();
         closeFilterSheet();
         return;
       }
+      setSimplifiedFilter(false);
       setActiveTopicKey(topicKey);
       setTopicFilterTags(tags);
       if (topicCloseTimerRef.current) {
@@ -137,16 +257,23 @@ export default function ArticlesListScreen() {
         closeFilterSheet();
       }, 1000);
     },
-    [activeTopicKey, clearTopicFilter, closeFilterSheet, topicFilterTags],
+    [activeTopicKey, clearTopicFilter, closeFilterSheet, selectListView, topicFilterTags],
   );
 
   const onSelectLength = useCallback((bucket: ArticleLengthBucket) => {
-    setLengthFilter((prev) => (prev === bucket ? null : bucket));
-  }, []);
+    if (listViewRef.current !== 'tech') selectListView('latest');
+    const turningOff = lengthFilter === bucket;
+    setLengthFilter(turningOff ? null : bucket);
+    if (!turningOff) setSimplifiedFilter(false);
+  }, [lengthFilter, selectListView]);
 
   const onToggleSimplified = useCallback(() => {
-    setSimplifiedFilter((prev) => !prev);
-  }, []);
+    if (simplifiedFilter) {
+      selectListView('latest', { keepSheet: true });
+    } else {
+      selectListView('simplified', { keepSheet: true });
+    }
+  }, [selectListView, simplifiedFilter]);
 
   const refreshReadStatesForCurrentItems = useCallback(async () => {
     const ids = itemsRef.current.map((i) => i.id);
@@ -170,6 +297,29 @@ export default function ArticlesListScreen() {
     void refreshReadStatesForCurrentItems();
   }, [items, refreshReadStatesForCurrentItems]);
 
+  const loadSavedUnread = useCallback(async () => {
+    try {
+      await migrateFromAsyncStorageIfNeeded();
+      const list = await listSavedArticles();
+      setSavedUnread(list.filter((entry) => !entry.read));
+      setSavedLoadError(null);
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      setSavedLoadError(message);
+    } finally {
+      setSavedReady(true);
+    }
+  }, []);
+
+  const onRefreshSaved = useCallback(async () => {
+    setSavedRefreshing(true);
+    try {
+      await loadSavedUnread();
+    } finally {
+      setSavedRefreshing(false);
+    }
+  }, [loadSavedUnread]);
+
   const onRequestTranslation = useCallback(
     async (articleId: string): Promise<ArticleListItem | null> => {
       const existing = translationInFlight.get(articleId);
@@ -179,6 +329,17 @@ export default function ArticlesListScreen() {
         try {
           const updated = await generateArticleSummary(articleId);
           updateArticle(articleId, updated);
+          const saved = savedUnreadRef.current.some(
+            (entry) => entry.item.id === articleId,
+          );
+          if (saved) {
+            setSavedUnread((prev) =>
+              prev.map((entry) =>
+                entry.item.id === articleId ? { ...entry, item: updated } : entry,
+              ),
+            );
+            void upsertSavedArticle(updated);
+          }
           return updated;
         } catch {
           return null;
@@ -197,7 +358,7 @@ export default function ArticlesListScreen() {
     navigation.setOptions({
       headerRight: () => (
         <View style={styles.headerRightRow}>
-          {usingCache && cachedAt ? (
+          {listView === 'latest' && usingCache && cachedAt ? (
             <CacheIndicator cachedAt={cachedAt} />
           ) : null}
           <Pressable
@@ -226,6 +387,7 @@ export default function ArticlesListScreen() {
     styles.headerRightRow,
     theme.accent,
     theme.text,
+    listView,
   ]);
 
   useFocusEffect(
@@ -234,7 +396,8 @@ export default function ArticlesListScreen() {
         loadInitial();
       }
       void refreshReadStatesForCurrentItems();
-    }, [loadInitial, refreshReadStatesForCurrentItems]),
+      void loadSavedUnread();
+    }, [loadInitial, refreshReadStatesForCurrentItems, loadSavedUnread]),
   );
 
   const onOpenArticle = useCallback((item: ArticleListItem) => {
@@ -256,7 +419,7 @@ export default function ArticlesListScreen() {
     return articleTopicDisplayLabel(activeTopicKey, nativeLanguage);
   }, [activeTopicKey, nativeLanguage, topicFilterTags]);
 
-  const activeFilterChip = activeFilterLabel ? (
+  const activeFilterChip = activeFilterLabel && listView !== 'tech' ? (
     <View style={styles.activeFilterRow}>
       <Pressable
         onPress={() => {
@@ -282,6 +445,15 @@ export default function ArticlesListScreen() {
       onRequestClose={closeFilterSheet}
       orderBy={orderBy}
       onSelectOrderBy={(next) => {
+        if (listViewRef.current === 'mine') {
+          selectListView(
+            simplifiedFilter
+              ? 'simplified'
+              : activeTopicKey === ALL_TECH_TOPIC_KEY
+                ? 'tech'
+                : 'latest',
+          );
+        }
         void setOrderBy(next);
         closeFilterSheet();
       }}
@@ -369,10 +541,107 @@ export default function ArticlesListScreen() {
   const hideClosedShelve =
     showListSkeleton || (Boolean(error) && items.length === 0);
 
+  const viewSwitcher = (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.viewSwitchScroll}
+      contentContainerStyle={styles.viewSwitchRow}
+    >
+      {ARTICLE_LIST_VIEWS.map(({ key, labelKey }) => {
+        const selected = listView === key;
+        const label =
+          key === 'tech'
+            ? articleTopicDisplayLabel(ALL_TECH_TOPIC_KEY, nativeLanguage)
+            : t(labelKey!);
+        return (
+          <Pressable
+            key={key}
+            style={({ pressed }) => [
+              styles.viewSwitchButton,
+              pressed && styles.viewSwitchButtonPressed,
+            ]}
+            onPress={() => selectListView(key)}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            accessibilityLabel={label}
+          >
+            <Text
+              style={[
+                styles.viewSwitchLabel,
+                selected && styles.viewSwitchLabelActive,
+              ]}
+            >
+              {label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+
+  const myArticlesBody =
+    !savedReady ? (
+      <ArticleListSkeleton />
+    ) : savedLoadError && savedUnread.length === 0 ? (
+      <View style={styles.centerContainer}>
+        <Ionicons name="cloud-offline-outline" size={48} color={theme.textMuted} />
+        <Text style={styles.errorText}>{t('savedArticlesLoadFailed')}</Text>
+        <Pressable style={styles.retryButton} onPress={() => void loadSavedUnread()}>
+          <Text style={styles.retryButtonText}>{t('retry')}</Text>
+        </Pressable>
+      </View>
+    ) : (
+      <FlatList
+        style={styles.list}
+        data={savedUnread}
+        keyExtractor={(entry) => entry.item.id}
+        renderItem={({ item: entry, index }) => (
+          <ArticleCard
+            item={entry.item}
+            index={index}
+            read={false}
+            bookmarkSentencePosition={entry.bookmarkSentencePosition}
+            onPress={() => router.push(`/article/${entry.item.id}`)}
+            onRequestTranslation={onRequestTranslation}
+          />
+        )}
+        contentContainerStyle={styles.listContent}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Ionicons name="newspaper-outline" size={64} color={theme.textMuted} />
+            <Text style={styles.emptyTitle}>{t('myArticlesFilterEmptyUnread')}</Text>
+          </View>
+        }
+        refreshControl={
+          <RefreshControl
+            refreshing={savedRefreshing}
+            onRefresh={() => void onRefreshSaved()}
+            tintColor={theme.accent}
+          />
+        }
+        showsVerticalScrollIndicator={false}
+      />
+    );
+
   return (
     <View style={styles.screen}>
-      {activeFilterChip}
-      {listBody}
+      {viewSwitcher}
+      <View style={styles.listPaneHost} {...listSwipeResponder.panHandlers}>
+        <View style={[styles.listPane, listView === 'mine' && styles.listPaneHidden]}>
+          {activeFilterChip}
+          {listBody}
+        </View>
+        <View style={[styles.listPane, listView !== 'mine' && styles.listPaneHidden]}>
+          {myArticlesBody}
+        </View>
+        {viewSwitching ? (
+          <View style={styles.viewSwitchOverlay}>
+            <ArticleListSkeleton />
+          </View>
+        ) : null}
+      </View>
       {hideClosedShelve && !filterSheetOpen ? null : filterShelve}
     </View>
   );
@@ -419,6 +688,46 @@ function createStyles(theme: Theme) {
   screen: {
     flex: 1,
     backgroundColor: theme.background,
+  },
+  listPaneHost: {
+    flex: 1,
+  },
+  viewSwitchOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: theme.background,
+  },
+  listPane: {
+    flex: 1,
+  },
+  listPaneHidden: {
+    display: 'none',
+  },
+  viewSwitchScroll: {
+    flexGrow: 0,
+    backgroundColor: theme.background,
+  },
+  viewSwitchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 20,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 4,
+  },
+  viewSwitchButton: {
+    paddingVertical: 6,
+  },
+  viewSwitchButtonPressed: {
+    opacity: 0.55,
+  },
+  viewSwitchLabel: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: theme.textMuted,
+  },
+  viewSwitchLabelActive: {
+    color: theme.text,
+    fontWeight: '600',
   },
   activeFilterRow: {
     flexDirection: 'row',

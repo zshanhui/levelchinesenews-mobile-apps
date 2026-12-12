@@ -1,7 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
-  Animated,
   Modal,
   Platform,
   Pressable,
@@ -74,29 +73,7 @@ export function ArticleListFilterShelve({
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const translateY = useRef(new Animated.Value(0)).current;
   const sheetHeight = windowHeight * 0.67;
-
-  const closeWithAnimation = useCallback(() => {
-    Animated.timing(translateY, {
-      toValue: sheetHeight,
-      duration: 240,
-      useNativeDriver: true,
-    }).start(({ finished }) => {
-      if (finished) onRequestClose();
-    });
-  }, [onRequestClose, sheetHeight, translateY]);
-
-  useEffect(() => {
-    if (!visible) return;
-    translateY.setValue(sheetHeight);
-    Animated.spring(translateY, {
-      toValue: 0,
-      useNativeDriver: true,
-      damping: 26,
-      stiffness: 280,
-    }).start();
-  }, [visible, sheetHeight, translateY]);
 
   const sortButtonHaptic = useCallback(() => {
     void Haptics.selectionAsync().catch(() => {});
@@ -128,23 +105,22 @@ export function ArticleListFilterShelve({
       visible={visible}
       transparent
       animationType="none"
-      onRequestClose={closeWithAnimation}
+      onRequestClose={onRequestClose}
       statusBarTranslucent
     >
       <View style={styles.modalRoot}>
         <Pressable
           style={styles.backdrop}
-          onPress={closeWithAnimation}
+          onPress={onRequestClose}
           accessibilityRole="button"
           accessibilityLabel="Dismiss filters"
         />
-        <Animated.View
+        <View
           style={[
             styles.sheet,
             {
               height: sheetHeight,
               paddingBottom: Math.max(insets.bottom, 16),
-              transform: [{ translateY }],
             },
           ]}
         >
@@ -297,7 +273,7 @@ export function ArticleListFilterShelve({
             </Pressable>
           </View>
           </ScrollView>
-        </Animated.View>
+        </View>
       </View>
     </Modal>
   );

@@ -30,6 +30,9 @@ export const translations = {
     articleTopicsComingSoon: 'coming soon...',
     articleFilterSimplified: 'Simplified articles',
     articleFilterSimplifiedL45: 'L4/L5',
+    articleListLatest: 'Latest News',
+    articleListMine: 'My Articles',
+    articleListSimplified: 'Simplified',
 
     // Create tab
     parse: 'parse',
@@ -246,6 +249,9 @@ export const translations = {
     articleTopicsComingSoon: 'próximamente…',
     articleFilterSimplified: 'Artículos simplificados',
     articleFilterSimplifiedL45: 'L4/L5',
+    articleListLatest: 'Últimas noticias',
+    articleListMine: 'Mis artículos',
+    articleListSimplified: 'Simplificado',
 
     // Create tab
     parse: 'analizar',
@@ -459,6 +465,9 @@ export const translations = {
     articleTopicsComingSoon: 'akan datang…',
     articleFilterSimplified: 'Artikel dipermudahkan',
     articleFilterSimplifiedL45: 'L4/L5',
+    articleListLatest: 'Berita terkini',
+    articleListMine: 'Artikel saya',
+    articleListSimplified: 'Dipermudahkan',
 
     // Create tab
     parse: 'hurai',
@@ -672,6 +681,9 @@ export const translations = {
     articleTopicsComingSoon: 'segera hadir…',
     articleFilterSimplified: 'Artikel yang disederhanakan',
     articleFilterSimplifiedL45: 'L4/L5',
+    articleListLatest: 'Berita terbaru',
+    articleListMine: 'Artikel saya',
+    articleListSimplified: 'Disederhanakan',
 
     // Create tab
     parse: 'urai',
@@ -886,6 +898,9 @@ export const translations = {
     articleTopicsComingSoon: 'sắp ra mắt…',
     articleFilterSimplified: 'Bài viết đơn giản hóa',
     articleFilterSimplifiedL45: 'L4/L5',
+    articleListLatest: 'Tin mới nhất',
+    articleListMine: 'Bài viết của tôi',
+    articleListSimplified: 'Đơn giản hóa',
 
     // Create tab
     parse: 'phân tích',
@@ -1100,6 +1115,9 @@ export const translations = {
     articleTopicsComingSoon: 'скоро…',
     articleFilterSimplified: 'Упрощённые статьи',
     articleFilterSimplifiedL45: 'L4/L5',
+    articleListLatest: 'Последние новости',
+    articleListMine: 'Мои статьи',
+    articleListSimplified: 'Упрощённые',
 
     // Create tab
     parse: 'разобрать',
@@ -1314,6 +1332,9 @@ export const translations = {
     articleTopicsComingSoon: 'قريباً…',
     articleFilterSimplified: 'مقالات مبسطة',
     articleFilterSimplifiedL45: 'L4/L5',
+    articleListLatest: 'آخر الأخبار',
+    articleListMine: 'مقالاتي',
+    articleListSimplified: 'مبسّط',
 
     // Create tab
     parse: 'تحليل',
@@ -1526,6 +1547,9 @@ export const translations = {
     articleTopicsComingSoon: '即将推出…',
     articleFilterSimplified: '简化文章',
     articleFilterSimplifiedL45: 'L4/L5',
+    articleListLatest: '最新新闻',
+    articleListMine: '我的文章',
+    articleListSimplified: '简化',
 
     // Create tab
     parse: '解析',
@@ -1728,6 +1752,9 @@ export const translations = {
     articleTopicsComingSoon: 'kommt bald...',
     articleFilterSimplified: 'Vereinfachte Artikel',
     articleFilterSimplifiedL45: 'L4/L5',
+    articleListLatest: 'Neueste Nachrichten',
+    articleListMine: 'Meine Artikel',
+    articleListSimplified: 'Vereinfacht',
 
     parse: 'analysieren',
     myArticles: 'meine Artikel ({{count}})',
@@ -1932,6 +1959,9 @@ export const translations = {
     articleTopicsComingSoon: '近日公開...',
     articleFilterSimplified: '簡約記事',
     articleFilterSimplifiedL45: 'L4/L5',
+    articleListLatest: '最新ニュース',
+    articleListMine: 'マイ記事',
+    articleListSimplified: '簡約',
 
     parse: '解析',
     myArticles: 'マイ記事 ({{count}})',
