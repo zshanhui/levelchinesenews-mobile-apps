@@ -40,6 +40,7 @@ function RootContent() {
           <View style={webGateStyles.appRoot}>
             <Stack>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="browser" options={{ headerShown: false }} />
               <Stack.Screen name="article/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="settings" options={{ headerShown: false }} />
               <Stack.Screen name="learn" options={{ headerShown: false }} />

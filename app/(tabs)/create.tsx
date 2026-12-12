@@ -5,7 +5,6 @@ import {
   ActivityIndicator,
   FlatList,
   KeyboardAvoidingView,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -34,7 +33,7 @@ import {
   type SavedArticleWithMeta,
 } from '../../lib/savedArticlesDb';
 import { showErrorFeedback } from '../../lib/showErrorFeedback';
-import { SUPPORTED_URLS } from '../../lib/constants';
+import { SCRAPE_POST_TIMEOUT_MS, SUPPORTED_URLS } from '../../lib/constants';
 import type { ArticleListItem, ScrapeResponse } from '../../lib/types';
 
 const translationInFlight = new Map<string, Promise<ArticleListItem | null>>();
@@ -228,7 +227,7 @@ export default function CreateScreen() {
       const result = await postWithTimeout<ScrapeResponse>(
         apiWriteUrl('/scrape'),
         { url: trimmed },
-        undefined,
+        SCRAPE_POST_TIMEOUT_MS,
         envConfig.tempAdminAccessWriteKey ? { 'X-Admin-Key': envConfig.tempAdminAccessWriteKey } : undefined,
       );
       setLastParsed(result);
@@ -566,7 +565,9 @@ export default function CreateScreen() {
                       styles.supportedChip,
                       pressed && styles.supportedChipPressed,
                     ]}
-                    onPress={() => Linking.openURL(site)}
+                    onPress={() =>
+                      router.push({ pathname: '/browser', params: { url: site } })
+                    }
                   >
                     <Text style={styles.supportedUrl} numberOfLines={1}>
                       {siteDisplayName(site)}

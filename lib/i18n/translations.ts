@@ -33,6 +33,11 @@ export const translations = {
     articleListLatest: 'Latest News',
     articleListMine: 'My Articles',
     articleListSimplified: 'Simplified',
+    browserParseInLcn: 'Parse in LCN',
+    browserReadInLcn: 'Read in LCN',
+    browserParsing: 'Parsing…',
+    browserRetryParse: 'Retry parse',
+    browserOpenInBrowser: 'Open in browser',
 
     // Create tab
     parse: 'parse',
@@ -252,6 +257,11 @@ export const translations = {
     articleListLatest: 'Últimas noticias',
     articleListMine: 'Mis artículos',
     articleListSimplified: 'Simplificado',
+    browserParseInLcn: 'Analizar en LCN',
+    browserReadInLcn: 'Leer en LCN',
+    browserParsing: 'Analizando…',
+    browserRetryParse: 'Reintentar análisis',
+    browserOpenInBrowser: 'Abrir en el navegador',
 
     // Create tab
     parse: 'analizar',
@@ -468,6 +478,11 @@ export const translations = {
     articleListLatest: 'Berita terkini',
     articleListMine: 'Artikel saya',
     articleListSimplified: 'Dipermudahkan',
+    browserParseInLcn: 'Huraikan dalam LCN',
+    browserReadInLcn: 'Baca dalam LCN',
+    browserParsing: 'Menghuraikan…',
+    browserRetryParse: 'Cuba hurai semula',
+    browserOpenInBrowser: 'Buka dalam pelayar',
 
     // Create tab
     parse: 'hurai',
@@ -684,6 +699,11 @@ export const translations = {
     articleListLatest: 'Berita terbaru',
     articleListMine: 'Artikel saya',
     articleListSimplified: 'Disederhanakan',
+    browserParseInLcn: 'Uraikan di LCN',
+    browserReadInLcn: 'Baca di LCN',
+    browserParsing: 'Menguraikan…',
+    browserRetryParse: 'Coba uraikan lagi',
+    browserOpenInBrowser: 'Buka di peramban',
 
     // Create tab
     parse: 'urai',
@@ -901,6 +921,11 @@ export const translations = {
     articleListLatest: 'Tin mới nhất',
     articleListMine: 'Bài viết của tôi',
     articleListSimplified: 'Đơn giản hóa',
+    browserParseInLcn: 'Phân tích trong LCN',
+    browserReadInLcn: 'Đọc trong LCN',
+    browserParsing: 'Đang phân tích…',
+    browserRetryParse: 'Thử phân tích lại',
+    browserOpenInBrowser: 'Mở trong trình duyệt',
 
     // Create tab
     parse: 'phân tích',
@@ -1118,6 +1143,11 @@ export const translations = {
     articleListLatest: 'Последние новости',
     articleListMine: 'Мои статьи',
     articleListSimplified: 'Упрощённые',
+    browserParseInLcn: 'Разобрать в LCN',
+    browserReadInLcn: 'Читать в LCN',
+    browserParsing: 'Разбор…',
+    browserRetryParse: 'Повторить разбор',
+    browserOpenInBrowser: 'Открыть в браузере',
 
     // Create tab
     parse: 'разобрать',
@@ -1335,6 +1365,11 @@ export const translations = {
     articleListLatest: 'آخر الأخبار',
     articleListMine: 'مقالاتي',
     articleListSimplified: 'مبسّط',
+    browserParseInLcn: 'تحليل في LCN',
+    browserReadInLcn: 'قراءة في LCN',
+    browserParsing: 'جارٍ التحليل…',
+    browserRetryParse: 'إعادة التحليل',
+    browserOpenInBrowser: 'افتح في المتصفح',
 
     // Create tab
     parse: 'تحليل',
@@ -1550,6 +1585,11 @@ export const translations = {
     articleListLatest: '最新新闻',
     articleListMine: '我的文章',
     articleListSimplified: '简化',
+    browserParseInLcn: '在 LCN 中解析',
+    browserReadInLcn: '在 LCN 中阅读',
+    browserParsing: '解析中…',
+    browserRetryParse: '重新解析',
+    browserOpenInBrowser: '在浏览器中打开',
 
     // Create tab
     parse: '解析',
@@ -1755,6 +1795,11 @@ export const translations = {
     articleListLatest: 'Neueste Nachrichten',
     articleListMine: 'Meine Artikel',
     articleListSimplified: 'Vereinfacht',
+    browserParseInLcn: 'In LCN analysieren',
+    browserReadInLcn: 'In LCN lesen',
+    browserParsing: 'Wird analysiert…',
+    browserRetryParse: 'Analyse wiederholen',
+    browserOpenInBrowser: 'Im Browser öffnen',
 
     parse: 'analysieren',
     myArticles: 'meine Artikel ({{count}})',
@@ -1962,6 +2007,11 @@ export const translations = {
     articleListLatest: '最新ニュース',
     articleListMine: 'マイ記事',
     articleListSimplified: '簡約',
+    browserParseInLcn: 'LCNで解析',
+    browserReadInLcn: 'LCNで読む',
+    browserParsing: '解析中…',
+    browserRetryParse: '解析をやり直す',
+    browserOpenInBrowser: 'ブラウザで開く',
 
     parse: '解析',
     myArticles: 'マイ記事 ({{count}})',
