@@ -42,7 +42,7 @@ type ParseEntry =
 
 const DEFAULT_URL = 'https://www.zaobao.com';
 /** If a page has not finished loading by now, stop waiting and offer a way out. */
-const LOAD_STALL_MS = 12_000;
+const LOAD_STALL_MS = 18_000;
 /** Posted by the injected probe once real page content exists. */
 const READY_MESSAGE = 'lcn-webview-ready';
 /** Chromium's own network-error page is not real content; never report ready for it. */
