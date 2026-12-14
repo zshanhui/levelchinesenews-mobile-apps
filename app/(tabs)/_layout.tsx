@@ -1,11 +1,12 @@
 import { Tabs } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
+import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from '../../lib/i18n';
 import { useTheme } from '../../lib/ThemeContext';
-import { darkTheme } from '../../lib/theme';
+import { darkTheme, type Theme } from '../../lib/theme';
 
 function triggerTabHaptic() {
   void Haptics.selectionAsync().catch(() => {});
@@ -13,6 +14,56 @@ function triggerTabHaptic() {
 
 /** Extra space below tab icons/labels (safe area is added on top of this). */
 const TAB_BAR_EXTRA_BOTTOM_PADDING = 10;
+
+type TabBarIconProps = { color: string; focused: boolean };
+
+// Defined at module scope so react-navigation sees a stable function per tab.
+function renderArticlesTabIcon({ color, focused }: TabBarIconProps) {
+  return (
+    <Ionicons
+      name={focused ? 'newspaper' : 'newspaper-outline'}
+      color={color}
+      size={24}
+    />
+  );
+}
+
+function renderCreateTabIcon({ color, focused }: TabBarIconProps) {
+  return (
+    <Ionicons
+      name={focused ? 'add-circle' : 'add-circle-outline'}
+      color={color}
+      size={24}
+    />
+  );
+}
+
+function renderLearnTabIcon({ color, focused }: TabBarIconProps) {
+  return (
+    <Ionicons
+      name={focused ? 'book' : 'book-outline'}
+      color={color}
+      size={24}
+    />
+  );
+}
+
+function renderSettingsTabIcon({ color, focused }: TabBarIconProps) {
+  return (
+    <Ionicons
+      name={focused ? 'settings' : 'settings-outline'}
+      color={color}
+      size={24}
+    />
+  );
+}
+
+/** Built outside the screen so the title renderer is not a nested component. */
+function makeHeaderTitle(theme: Theme) {
+  return function HeaderTitle() {
+    return <AppHeader theme={theme} />;
+  };
+}
 
 function LogoIcon({ theme }: { theme: { accent: string; text: string } }) {
   const logoColors = [theme.accent, '#8a8278', theme.text];
@@ -95,6 +146,7 @@ export default function TabLayout() {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const renderHeaderTitle = useMemo(() => makeHeaderTitle(theme), [theme]);
   return (
     <Tabs
       screenOptions={{
@@ -107,7 +159,7 @@ export default function TabLayout() {
         },
         headerTintColor: theme.text,
         headerShadowVisible: false,
-        headerTitle: () => <AppHeader theme={theme} />,
+        headerTitle: renderHeaderTitle,
         tabBarStyle: {
           backgroundColor: theme.surface,
           borderTopColor: theme.border,
@@ -124,36 +176,28 @@ export default function TabLayout() {
         name="index"
         options={{
           title: t('tabs.articles'),
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'newspaper' : 'newspaper-outline'} color={color} size={24} />
-          ),
+          tabBarIcon: renderArticlesTabIcon,
         }}
       />
       <Tabs.Screen
         name="create"
         options={{
           title: t('tabs.create'),
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'add-circle' : 'add-circle-outline'} color={color} size={24} />
-          ),
+          tabBarIcon: renderCreateTabIcon,
         }}
       />
       <Tabs.Screen
         name="learn-index-screen"
         options={{
           title: t('tabs.learn'),
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'book' : 'book-outline'} color={color} size={24} />
-          ),
+          tabBarIcon: renderLearnTabIcon,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: t('tabs.settings'),
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'settings' : 'settings-outline'} color={color} size={24} />
-          ),
+          tabBarIcon: renderSettingsTabIcon,
         }}
       />
     </Tabs>

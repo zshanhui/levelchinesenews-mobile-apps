@@ -17,6 +17,8 @@ import {
   StyleSheet,
   Text,
   View,
+  type StyleProp,
+  type ViewStyle,
 } from 'react-native';
 import { ArticleListFilterShelve } from '../../lib/components/ArticleListFilterShelve';
 import { ArticleListSkeleton } from '../../lib/components/ArticleListSkeleton';
@@ -51,6 +53,61 @@ const ARTICLE_LIST_VIEWS: {
 ];
 
 const VIEW_SWITCH_LOADING_MS = 500;
+
+type HeaderRightProps = {
+  listView: ArticleListView;
+  usingCache: boolean;
+  cachedAt: string | null;
+  openFilterSheet: () => void;
+  filterActive: boolean;
+  headerRightRowStyle: StyleProp<ViewStyle>;
+  filterButtonStyle: StyleProp<ViewStyle>;
+  accentColor: string;
+};
+
+/** Built outside the screen so the header renderer is not a nested component. */
+function makeHeaderRight({
+  listView,
+  usingCache,
+  cachedAt,
+  openFilterSheet,
+  filterActive,
+  headerRightRowStyle,
+  filterButtonStyle,
+  accentColor,
+}: HeaderRightProps) {
+  return function HeaderRight() {
+    return (
+      <View style={headerRightRowStyle}>
+        {listView === 'latest' && usingCache && cachedAt ? (
+          <CacheIndicator cachedAt={cachedAt} />
+        ) : null}
+        <Pressable
+          style={filterButtonStyle}
+          onPress={openFilterSheet}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Open article filters"
+        >
+          <Ionicons
+            name={filterActive ? 'options' : 'options-outline'}
+            size={22}
+            color={accentColor}
+          />
+        </Pressable>
+      </View>
+    );
+  };
+}
+
+const listStyles = StyleSheet.create({
+  separator: { height: 2 },
+});
+
+/** Module-level so FlatList sees a stable component type across renders. */
+function ListSeparator() {
+  return <View style={listStyles.separator} />;
+}
 
 export default function ArticlesListScreen() {
   const { theme } = useTheme();
@@ -354,41 +411,33 @@ export default function ArticlesListScreen() {
     [updateArticle],
   );
 
+  const renderHeaderRight = useMemo(
+    () =>
+      makeHeaderRight({
+        listView,
+        usingCache,
+        cachedAt,
+        openFilterSheet,
+        filterActive,
+        headerRightRowStyle: styles.headerRightRow,
+        filterButtonStyle: styles.filterHeaderButton,
+        accentColor: theme.accent,
+      }),
+    [
+      usingCache,
+      cachedAt,
+      openFilterSheet,
+      filterActive,
+      styles.filterHeaderButton,
+      styles.headerRightRow,
+      theme.accent,
+      listView,
+    ],
+  );
+
   useLayoutEffect(() => {
-    navigation.setOptions({
-      headerRight: () => (
-        <View style={styles.headerRightRow}>
-          {listView === 'latest' && usingCache && cachedAt ? (
-            <CacheIndicator cachedAt={cachedAt} />
-          ) : null}
-          <Pressable
-            style={styles.filterHeaderButton}
-            onPress={openFilterSheet}
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel="Open article filters"
-          >
-            <Ionicons
-              name={filterActive ? 'options' : 'options-outline'}
-              size={22}
-              color={theme.accent}
-            />
-          </Pressable>
-        </View>
-      ),
-    });
-  }, [
-    navigation,
-    usingCache,
-    cachedAt,
-    openFilterSheet,
-    filterActive,
-    styles.filterHeaderButton,
-    styles.headerRightRow,
-    theme.accent,
-    theme.text,
-    listView,
-  ]);
+    navigation.setOptions({ headerRight: renderHeaderRight });
+  }, [navigation, renderHeaderRight]);
 
   useFocusEffect(
     useCallback(() => {
@@ -491,7 +540,7 @@ export default function ArticlesListScreen() {
         />
       )}
       contentContainerStyle={styles.listContent}
-      ItemSeparatorComponent={() => <View style={styles.separator} />}
+      ItemSeparatorComponent={ListSeparator}
       ListEmptyComponent={
         <View style={styles.emptyContainer}>
           <Ionicons name="newspaper-outline" size={64} color={theme.textMuted} />
@@ -607,7 +656,7 @@ export default function ArticlesListScreen() {
           />
         )}
         contentContainerStyle={styles.listContent}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ItemSeparatorComponent={ListSeparator}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Ionicons name="newspaper-outline" size={64} color={theme.textMuted} />
@@ -765,9 +814,6 @@ function createStyles(theme: Theme) {
     paddingHorizontal: 2,
     flexGrow: 1,
     backgroundColor: theme.background,
-  },
-  separator: {
-    height: 2,
   },
   emptyContainer: {
     flex: 1,

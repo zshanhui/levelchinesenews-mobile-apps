@@ -156,7 +156,7 @@ export default function SettingsScreen() {
           </Text>
         </View>
 
-        {FF_LANGUAGE_SELECTOR && <NativeLanguageSelector />}
+        {FF_LANGUAGE_SELECTOR ? <NativeLanguageSelector /> : null}
 
         <Pressable
           style={({ pressed }) => [

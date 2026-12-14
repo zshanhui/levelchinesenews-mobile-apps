@@ -430,7 +430,7 @@ export function ArticleContent({
           onWordPress={handleWordPress}
           onSentenceBookmarkPress={handleSentenceBookmarkPress}
           sentenceChineseText={sentenceFullText(sentence)}
-          sentenceTranslateExpanded={isSelected && sentenceTranslateExpanded}
+          sentenceTranslateExpanded={isSelected ? sentenceTranslateExpanded : false}
           onSentenceTranslatePress={handleSentenceTranslatePress}
           onAudioPress={() => handleAudioPress(sentenceKey)}
           audioIconColor={audioIconColor}
@@ -465,7 +465,7 @@ export function ArticleContent({
               ? 'Hide sentence translation'
               : 'Translate sentence'
           }
-          sentenceTranslateLoading={isSelected && translatingSentenceKey === sentenceKey}
+          sentenceTranslateLoading={isSelected ? translatingSentenceKey === sentenceKey : false}
           articleTranslationsGetLoading={articleTranslationsLoading}
           articleTranslationsLoadingAccessibilityLabel={t('loading')}
           sentenceTranslatePanelErrorMessage={isSelected ? sentenceTranslateError : null}

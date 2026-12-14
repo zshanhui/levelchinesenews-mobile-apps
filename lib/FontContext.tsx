@@ -50,6 +50,12 @@ export const systemArticleContentFontLabel =
 
 export const bundledArticleContentFontLabel = 'Noto Sans SC';
 
+// Stable style objects: inline literals would make the context value change every render.
+const FANCY_DISPLAY_FONT_STYLE = {
+  fontFamily: 'PlayfairDisplay_600SemiBold' as const,
+};
+const EMPTY_FONT_STYLE = {};
+
 type FontContextValue = {
   /** Whether to use Noto Sans SC for Chinese text */
   useNotoSansSC: boolean;
@@ -148,37 +154,62 @@ export function FontProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const fancyDisplayFontStyle = fontsLoaded
-    ? { fontFamily: 'PlayfairDisplay_600SemiBold' as const }
-    : {};
+    ? FANCY_DISPLAY_FONT_STYLE
+    : EMPTY_FONT_STYLE;
 
   const articleFontSize = useMemo(
     () => ARTICLE_FONT_SIZE_MAP[fontSize],
     [fontSize],
   );
 
-  const value: FontContextValue = {
-    useNotoSansSC: articleFont.useNotoSansSC,
-    setUseNotoSansSC: articleFont.setUseNotoSansSC,
-    showPinyin,
-    setShowPinyin,
-    showWordHighlight,
-    setShowWordHighlight,
-    lineSpacing,
-    setLineSpacing,
-    fontSize,
-    setFontSize,
-    articleContentFontStyle: articleFont.articleContentFontStyle,
-    articleContentPinyinFontStyle: articleFont.articleContentPinyinFontStyle,
-    articleContentFontBoldStyle: articleFont.articleContentFontBoldStyle,
-    fancyDisplayFontStyle,
-    articleFontSize,
-    fontsReady: articleFont.fontsReady,
-    selectedArticleFontId: articleFont.selectedArticleFontId,
-    articleFontOptions: articleFont.articleFontOptions,
-    selectArticleFont: articleFont.selectArticleFont,
-    downloadArticleFont: articleFont.downloadArticleFont,
-    clearRemoteFonts: articleFont.clearRemoteFonts,
-  };
+  const value: FontContextValue = useMemo(
+    () => ({
+      useNotoSansSC: articleFont.useNotoSansSC,
+      setUseNotoSansSC: articleFont.setUseNotoSansSC,
+      showPinyin,
+      setShowPinyin,
+      showWordHighlight,
+      setShowWordHighlight,
+      lineSpacing,
+      setLineSpacing,
+      fontSize,
+      setFontSize,
+      articleContentFontStyle: articleFont.articleContentFontStyle,
+      articleContentPinyinFontStyle: articleFont.articleContentPinyinFontStyle,
+      articleContentFontBoldStyle: articleFont.articleContentFontBoldStyle,
+      fancyDisplayFontStyle,
+      articleFontSize,
+      fontsReady: articleFont.fontsReady,
+      selectedArticleFontId: articleFont.selectedArticleFontId,
+      articleFontOptions: articleFont.articleFontOptions,
+      selectArticleFont: articleFont.selectArticleFont,
+      downloadArticleFont: articleFont.downloadArticleFont,
+      clearRemoteFonts: articleFont.clearRemoteFonts,
+    }),
+    [
+      articleFont.useNotoSansSC,
+      articleFont.setUseNotoSansSC,
+      articleFont.articleContentFontStyle,
+      articleFont.articleContentPinyinFontStyle,
+      articleFont.articleContentFontBoldStyle,
+      articleFont.fontsReady,
+      articleFont.selectedArticleFontId,
+      articleFont.articleFontOptions,
+      articleFont.selectArticleFont,
+      articleFont.downloadArticleFont,
+      articleFont.clearRemoteFonts,
+      showPinyin,
+      setShowPinyin,
+      showWordHighlight,
+      setShowWordHighlight,
+      lineSpacing,
+      setLineSpacing,
+      fontSize,
+      setFontSize,
+      fancyDisplayFontStyle,
+      articleFontSize,
+    ],
+  );
 
   return (
     <FontContext.Provider value={value}>{children}</FontContext.Provider>

@@ -181,7 +181,7 @@ export default function LocalDictSettingsScreen() {
             </Text>
           )}
 
-          {randomEntry && (
+          {randomEntry ? (
             <View style={styles.randomEntryCard}>
               <View style={styles.randomEntryCardHeader}>
                 <Text style={styles.randomEntryLabel}>
@@ -201,22 +201,22 @@ export default function LocalDictSettingsScreen() {
               </View>
               <Text style={styles.randomEntryHanzi}>
                 {randomEntry.simplified}
-                {randomEntry.simplified !== randomEntry.traditional && (
+                {randomEntry.simplified !== randomEntry.traditional ? (
                   <Text style={styles.randomEntryTraditional}>
                     {' '}({randomEntry.traditional})
                   </Text>
-                )}
+                ) : null}
               </Text>
               <Text style={styles.randomEntryPinyin}>{randomEntry.pinyin}</Text>
               <Text style={styles.randomEntryDefinitions}>
                 {randomEntry.definitions}
               </Text>
             </View>
-          )}
+          ) : null}
 
-          {error && (
+          {error ? (
             <Text style={styles.errorText}>{error}</Text>
-          )}
+          ) : null}
         </View>
       </ScrollView>
     </>

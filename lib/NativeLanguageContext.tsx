@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from 'react';
@@ -46,10 +47,10 @@ export function NativeLanguageProvider({ children }: { children: ReactNode }) {
     void AsyncStorage.setItem(STORAGE_KEY_NATIVE_LANGUAGE, value);
   }, []);
 
-  const value: NativeLanguageContextValue = {
-    nativeLanguage,
-    setNativeLanguage,
-  };
+  const value: NativeLanguageContextValue = useMemo(
+    () => ({ nativeLanguage, setNativeLanguage }),
+    [nativeLanguage, setNativeLanguage],
+  );
 
   return (
     <NativeLanguageContext.Provider value={value}>

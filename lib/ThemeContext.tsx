@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from 'react';
 import { STORAGE_KEY_THEME } from './constants';
@@ -34,9 +35,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const theme = isDark ? darkTheme : lightTheme;
+  const value = useMemo(
+    () => ({ theme, isDark, setDark }),
+    [theme, isDark, setDark],
+  );
 
   return (
-    <ThemeContext.Provider value={{ theme, isDark, setDark }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );

@@ -98,6 +98,11 @@ export function ArticleCard({
     : null;
 
   const imageUri = resolveImageUrl(item.main_image);
+  const hasMeta = Boolean(
+    item.source ||
+      item.published_date ||
+      (item.word_count != null && item.word_count > 0),
+  );
   const thumbnailGradientColors = useMemo(
     () => newspaperThumbnailGradient(isDark),
     [isDark],
@@ -229,9 +234,7 @@ export function ArticleCard({
           >
             {displayTitle}
           </Text>
-          {(item.source ||
-            item.published_date ||
-            (item.word_count != null && item.word_count > 0)) && (
+          {hasMeta ? (
             <View style={styles.cardMeta}>
               {item.source ? (
                 <View style={styles.cardSourceWrapper}>
@@ -273,7 +276,7 @@ export function ArticleCard({
                 </Text>
               ) : null}
             </View>
-          )}
+          ) : null}
         </Pressable>
       </View>
       {displaySubtitle ? (

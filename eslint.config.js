@@ -44,6 +44,11 @@ module.exports = defineConfig([
         { prefer: 'type-imports', fixStyle: 'separate-type-imports' },
       ],
       'react-hooks/exhaustive-deps': 'error',
+      // Tier 1 JSX rules: unstable nested components, leaked renders, and
+      // context values rebuilt every render.
+      'react/no-unstable-nested-components': 'error',
+      'react/jsx-no-leaked-render': 'error',
+      'react/jsx-no-constructed-context-values': 'error',
     },
   },
   // Test mocks commonly implement async APIs without awaiting anything.

@@ -38,6 +38,15 @@ import type { ArticleListItem, ScrapeResponse } from '../../lib/types';
 
 const translationInFlight = new Map<string, Promise<ArticleListItem | null>>();
 
+const listStyles = StyleSheet.create({
+  separator: { height: 6 },
+});
+
+/** Module-level so FlatList sees a stable component type across renders. */
+function ListSeparator() {
+  return <View style={listStyles.separator} />;
+}
+
 /** Short brand label for a supported-site URL, e.g. https://www.zaobao.com -> "zaobao". */
 function siteDisplayName(url: string): string {
   const host = url.replace(/^https?:\/\//, '').split(/[/?#]/)[0].toLowerCase();
@@ -424,7 +433,7 @@ export default function CreateScreen() {
                     onRequestTranslation={onRequestTranslation}
                   />
                 )}
-                ItemSeparatorComponent={() => <View style={styles.separator} />}
+                ItemSeparatorComponent={ListSeparator}
                 showsVerticalScrollIndicator={false}
               />
             )}
@@ -508,7 +517,7 @@ export default function CreateScreen() {
                   </Pressable>
                 </Pressable>
 
-                {error && (
+                {error ? (
                   <View style={styles.errorBanner}>
                     <Ionicons
                       name="alert-circle-outline"
@@ -517,19 +526,19 @@ export default function CreateScreen() {
                     />
                     <Text style={styles.errorText}>{error}</Text>
                   </View>
-                )}
+                ) : null}
 
-                {loading && (
+                {loading ? (
                   <View style={styles.loadingPanel}>
                     <ActivityIndicator size="small" color={theme.accent} />
                     <View style={styles.loadingCopy}>
                       <Text style={styles.loadingTitle}>{t('fetching')}</Text>
-                      {showIndexing && (
+                      {showIndexing ? (
                         <Text style={styles.loadingText}>{t('indexing')}</Text>
-                      )}
+                      ) : null}
                     </View>
                   </View>
-                )}
+                ) : null}
               </View>
             ) : (
               <View style={styles.resultSection}>
@@ -855,9 +864,6 @@ function createStyles(theme: Theme) {
     listContent: {
       padding: 12,
       paddingBottom: 24,
-    },
-    separator: {
-      height: 6,
     },
     emptyContainer: {
       flex: 1,

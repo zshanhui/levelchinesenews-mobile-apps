@@ -58,6 +58,15 @@ function moveWordToTop(
 
 const ACCORDION_MS = 220;
 
+const listStyles = StyleSheet.create({
+  separator: { height: 6 },
+});
+
+/** Module-level so FlashList sees a stable component type across renders. */
+function ListSeparator() {
+  return <View style={listStyles.separator} />;
+}
+
 function animateAccordion() {
   LayoutAnimation.configureNext({
     duration: ACCORDION_MS,
@@ -318,7 +327,7 @@ export default function WordListScreen() {
             data={visibleWords}
             keyExtractor={(item) => item.id}
             renderItem={renderItem}
-            ItemSeparatorComponent={() => <View style={styles.separator} />}
+            ItemSeparatorComponent={ListSeparator}
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
                 <Ionicons name="bookmark-outline" size={64} color={theme.textMuted} />
@@ -607,9 +616,6 @@ function createStyles(theme: Theme) {
     },
     listContent: {
       paddingBottom: 24,
-    },
-    separator: {
-      height: 6,
     },
     emptyListContent: {
       flexGrow: 1,
