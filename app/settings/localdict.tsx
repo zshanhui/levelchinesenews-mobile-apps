@@ -17,6 +17,7 @@ import {
   resetLocalDict,
 } from '../../lib/useLocalDictService';
 import * as database from '../../lib/localDatabase';
+import type { Theme } from '../../lib/theme';
 
 export default function LocalDictSettingsScreen() {
   const { theme } = useTheme();
@@ -222,7 +223,7 @@ export default function LocalDictSettingsScreen() {
   );
 }
 
-function createStyles(theme: import('../../lib/theme').Theme) {
+function createStyles(theme: Theme) {
   return StyleSheet.create({
     container: {
       flex: 1,

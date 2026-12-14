@@ -9,7 +9,7 @@ import {
   type TextStyle,
   View,
 } from 'react-native';
-import { NativeLanguage } from '../nativeLanguage';
+import type { NativeLanguage } from '../nativeLanguage';
 import { hasCjkIdeograph } from '../text-utils';
 import type { Theme } from '../theme';
 import type { WordSegment } from '../types';

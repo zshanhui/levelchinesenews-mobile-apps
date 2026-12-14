@@ -1,6 +1,9 @@
 // https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
+const jestPlugin = require('eslint-plugin-jest');
+
+const jestRecommended = jestPlugin.configs['flat/recommended'];
 
 module.exports = defineConfig([
   expoConfig,
@@ -33,13 +36,23 @@ module.exports = defineConfig([
       '@typescript-eslint/require-await': 'warn',
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
       '@typescript-eslint/no-unnecessary-type-assertion': 'warn',
+      // Keep the baseline at zero `any` and explicit type-only imports (erased
+      // at build, so no runtime require cycles in Metro).
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        { prefer: 'type-imports', fixStyle: 'separate-type-imports' },
+      ],
+      'react-hooks/exhaustive-deps': 'error',
     },
   },
   // Test mocks commonly implement async APIs without awaiting anything.
   // Must come after the type-aware block, which re-enables the rule.
   {
     files: ['**/*.test.{ts,tsx}'],
+    ...jestRecommended,
     rules: {
+      ...jestRecommended.rules,
       '@typescript-eslint/require-await': 'off',
     },
   },
