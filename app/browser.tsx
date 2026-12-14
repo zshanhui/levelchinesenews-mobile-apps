@@ -41,25 +41,195 @@ type ParseEntry =
   | { status: 'error'; message: string };
 
 const DEFAULT_URL = 'https://www.zaobao.com';
-/** If a page has not finished loading by now, stop waiting and offer a way out. */
+/** If a page still has no content by now, stop waiting and offer a way out. */
 const LOAD_STALL_MS = 18_000;
 /** Posted by the injected probe once real page content exists. */
 const READY_MESSAGE = 'lcn-webview-ready';
-/** Chromium's own network-error page is not real content; never report ready for it. */
-const READY_PROBE_JS = `
-(function () {
+/**
+ * Real page content, not Chromium's network-error page and not a blank shell.
+ * Kept as a source string so the probes below can inline it.
+ */
+const HAS_CONTENT_FN_JS = `
+function lcnHasContent() {
+  var body = document.body;
+  if (!body) return false;
+  if (document.getElementById('main-frame-error')) return false;
+  // First contentful paint = something is actually on screen. Cheap to check
+  // and immune to inline <script> text being counted as body text.
   try {
-    var body = document.body;
-    if (!body) return true;
-    if (document.getElementById('main-frame-error')) return true;
-    var text = (body.innerText || '').slice(0, 600);
-    if (text.indexOf('net::ERR') !== -1) return true;
-    if (!text.trim() && !document.querySelector('img,canvas,video,iframe')) return true;
-    window.ReactNativeWebView.postMessage('${READY_MESSAGE}');
+    var paint = performance.getEntriesByType('paint');
+    for (var i = 0; i < paint.length; i++) {
+      if (paint[i].name === 'first-contentful-paint') return true;
+    }
   } catch (e) {}
-  return true;
+  if (document.readyState === 'loading') return false;
+  var text = (body.innerText || '').slice(0, 600);
+  if (text.indexOf('net::ERR') !== -1) return false;
+  if (text.trim()) return true;
+  return !!body.querySelector('img,canvas,video,iframe');
+}`;
+/**
+ * Installed before content loads: polls until real page content exists, then
+ * reports ready once. Ad-heavy pages (worldjournal) never finish their `load`
+ * event for 30s+, so readiness cannot wait for `onPageFinished`.
+ */
+const READY_WATCH_JS = `
+(function () {
+  if (window.__lcnReadyWatch) return true;
+  window.__lcnReadyWatch = true;
+  ${HAS_CONTENT_FN_JS}
+  var timer = setInterval(function () {
+    try {
+      if (!lcnHasContent()) return;
+      clearInterval(timer);
+      window.ReactNativeWebView.postMessage('${READY_MESSAGE}');
+    } catch (e) {}
+  }, 400);
+  setTimeout(function () { clearInterval(timer); }, 30000);
 })();
 true;`;
+/**
+ * One-shot probe injected on SPA route changes (thepaper): the watcher above
+ * already reported ready for the initial document, so ask the document that is
+ * actually on screen whether it has content now.
+ */
+const READY_NOW_PROBE_JS = `
+(function () {
+  try {
+    ${HAS_CONTENT_FN_JS}
+    if (lcnHasContent()) {
+      window.ReactNativeWebView.postMessage('${READY_MESSAGE}');
+    }
+  } catch (e) {}
+})();
+true;`;
+/**
+ * Best-effort ad/tracker blocking at document start. react-native-webview has no
+ * native request interception, so this neutralises the common JS paths instead:
+ * `fetch`, XHR, sendBeacon, plus removing blocked script/iframe/img/link nodes as
+ * they are inserted. Static parser-inserted scripts may still download; dynamic
+ * ad network calls (prebid, header bidding, beacons) are stopped.
+ */
+const AD_BLOCK_JS = `
+(function () {
+  if (window.__lcnAdBlock) return true;
+  window.__lcnAdBlock = true;
+  var BLOCKED_HOSTS = [
+    'adpushup.com', 'googletagmanager.com', 'googlesyndication.com',
+    'doubleclick.net', 'google-analytics.com', 'outbrain.com',
+    'scorecardresearch.com', 'rubiconproject.com', 'criteo.com', 'criteo.net',
+    'adnxs.com', '3lift.com', 'dotomi.com', 'admaru.com', 'genieesspv.jp',
+    'onetag-sys.com', 'nextmillmedia.com', 'amazon-adsystem.com',
+    'cloudflareinsights.com', 'pubmatic.com', 'openx.net', 'spotxchange.com',
+    'teads.tv', 'adform.net', 'smartadserver.com', 'casalemedia.com',
+    'bidswitch.net', 'sharethrough.com', 'gumgum.com', 'indexww.com',
+    '33across.com', 'crwdcntrl.net', 'bluekai.com', 'demdex.net',
+    'everesttech.net', 'adsrvr.org', 'mathtag.com', 'simpli.fi', 'yieldmo.com',
+    'mrtns.co'
+  ];
+  var BLOCKED_PATH_PARTS = ['/google-dfp', '/pb_wj.js'];
+  function hostBlocked(host) {
+    host = String(host || '').toLowerCase();
+    for (var i = 0; i < BLOCKED_HOSTS.length; i++) {
+      var h = BLOCKED_HOSTS[i];
+      if (host === h || host.slice(-(h.length + 1)) === '.' + h) return true;
+    }
+    return false;
+  }
+  function urlBlocked(url) {
+    try {
+      var u = new URL(String(url), location.href);
+      if (hostBlocked(u.hostname)) return true;
+      if (u.hostname === location.hostname) {
+        for (var i = 0; i < BLOCKED_PATH_PARTS.length; i++) {
+          if ((u.pathname || '').indexOf(BLOCKED_PATH_PARTS[i]) !== -1) return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+  try {
+    var origFetch = window.fetch;
+    if (origFetch) {
+      window.fetch = function (input, init) {
+        var url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (urlBlocked(url)) {
+          return Promise.resolve(new Response('', { status: 204, statusText: 'No Content' }));
+        }
+        return origFetch.call(this, input, init);
+      };
+    }
+  } catch (e) {}
+  try {
+    var XHR = window.XMLHttpRequest;
+    if (XHR && XHR.prototype) {
+      var origOpen = XHR.prototype.open;
+      var origSend = XHR.prototype.send;
+      XHR.prototype.open = function (method, url) {
+        this.__lcnBlocked = urlBlocked(url);
+        return origOpen.apply(this, arguments);
+      };
+      XHR.prototype.send = function () {
+        if (this.__lcnBlocked) {
+          var self = this;
+          setTimeout(function () {
+            try {
+              self.dispatchEvent(new ProgressEvent('error'));
+              self.dispatchEvent(new ProgressEvent('loadend'));
+            } catch (e) {}
+          }, 0);
+          return;
+        }
+        return origSend.apply(this, arguments);
+      };
+    }
+  } catch (e) {}
+  try {
+    if (navigator.sendBeacon) {
+      var origBeacon = navigator.sendBeacon.bind(navigator);
+      navigator.sendBeacon = function (url, data) {
+        if (urlBlocked(url)) return true;
+        return origBeacon(url, data);
+      };
+    }
+  } catch (e) {}
+  function strip(el) {
+    try {
+      var tag = el.tagName;
+      if (tag === 'SCRIPT' || tag === 'IFRAME' || tag === 'IMG' || tag === 'LINK') {
+        var url = el.getAttribute('src') || el.getAttribute('href') || '';
+        if (url && urlBlocked(url)) {
+          el.remove();
+          return;
+        }
+      }
+      if (el.querySelectorAll) {
+        var inner = el.querySelectorAll('script[src], iframe[src], img[src], link[href]');
+        for (var i = 0; i < inner.length; i++) {
+          var u2 = inner[i].getAttribute('src') || inner[i].getAttribute('href') || '';
+          if (u2 && urlBlocked(u2)) {
+            try { inner[i].remove(); } catch (e) {}
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  try {
+    var obs = new MutationObserver(function (mutations) {
+      for (var m = 0; m < mutations.length; m++) {
+        var added = mutations[m].addedNodes;
+        for (var n = 0; n < added.length; n++) {
+          var node = added[n];
+          if (node && node.nodeType === 1) strip(node);
+        }
+      }
+    });
+    obs.observe(document.documentElement || document, { childList: true, subtree: true });
+  } catch (e) {}
+})();
+true;`;
+/** Installed as early as we can reliably reach the new document. Both parts are idempotent. */
+const PAGE_INIT_JS = `${AD_BLOCK_JS}\n${READY_WATCH_JS}`;
 
 export default function BrowserScreen() {
   const params = useLocalSearchParams<{ url?: string | string[] }>();
@@ -81,6 +251,8 @@ export default function BrowserScreen() {
   const [loading, setLoading] = useState(true);
   const [stalled, setStalled] = useState(false);
   const loadedRef = useRef(false);
+  const lastProgressRef = useRef(0);
+  const initInjectedRef = useRef(false);
   const stallTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [parses, setParses] = useState<Record<string, ParseEntry>>({});
 
@@ -102,6 +274,20 @@ export default function BrowserScreen() {
   const armStallTimer = useCallback(() => {
     if (stallTimer.current) return;
     loadedRef.current = false;
+    lastProgressRef.current = 0;
+    stallTimer.current = setTimeout(() => {
+      stallTimer.current = null;
+      if (!loadedRef.current) setStalled(true);
+    }, LOAD_STALL_MS);
+  }, []);
+
+  /**
+   * Loading progress is moving, so the connection is not hung: restart the
+   * "no progress" window instead of letting the watchdog fire mid-download.
+   */
+  const extendStallTimer = useCallback(() => {
+    if (loadedRef.current) return;
+    if (stallTimer.current) clearTimeout(stallTimer.current);
     stallTimer.current = setTimeout(() => {
       stallTimer.current = null;
       if (!loadedRef.current) setStalled(true);
@@ -166,7 +352,7 @@ export default function BrowserScreen() {
     // the stall watchdog would blank a perfectly good page. Ask the document
     // that is actually on screen instead.
     if (!nav.loading && /^https?:\/\//i.test(nav.url)) {
-      setTimeout(() => webRef.current?.injectJavaScript(READY_PROBE_JS), 120);
+      setTimeout(() => webRef.current?.injectJavaScript(READY_NOW_PROBE_JS), 120);
     }
   }, []);
 
@@ -298,7 +484,26 @@ export default function BrowserScreen() {
           originWhitelist={['https://*', 'http://*']}
           onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
           onNavigationStateChange={onNavigationStateChange}
-          onLoadProgress={({ nativeEvent }) => setProgress(nativeEvent.progress)}
+          onLoadProgress={({ nativeEvent }) => {
+            const next = nativeEvent.progress;
+            // Android evaluates injectedJavaScriptBeforeContentLoaded in
+            // onPageStarted, before the new document exists, so the page init
+            // scripts are (re)installed here once the document is real. Both
+            // scripts are idempotent; install once per navigation.
+            if (!initInjectedRef.current) {
+              initInjectedRef.current = true;
+              webRef.current?.injectJavaScript(PAGE_INIT_JS);
+            }
+            if (next > lastProgressRef.current) {
+              lastProgressRef.current = next;
+              extendStallTimer();
+            }
+            // Coalesce the stream of progress events into coarse updates so the
+            // screen does not re-render dozens of times while a page loads.
+            setProgress((prev) =>
+              next >= 1 || Math.abs(next - prev) >= 0.05 ? next : prev,
+            );
+          }}
           onMessage={({ nativeEvent }) => {
             if (nativeEvent.data !== READY_MESSAGE) return;
             loadedRef.current = true;
@@ -307,8 +512,9 @@ export default function BrowserScreen() {
             setLoading(false);
             setStalled(false);
           }}
-          injectedJavaScript={READY_PROBE_JS}
+          injectedJavaScriptBeforeContentLoaded={PAGE_INIT_JS}
           onLoadStart={() => {
+            initInjectedRef.current = false;
             setLoadError(null);
             setLoading(true);
             armStallTimer();
@@ -330,6 +536,11 @@ export default function BrowserScreen() {
           allowsBackForwardNavigationGestures
           allowsInlineMediaPlayback
           webviewDebuggingEnabled={__DEV__}
+          // Workaround: WorldJournal's page triggers a Skia Vulkan context loss
+          // in the system WebView on some devices (blank white page; logcat
+          // "Failed vulkan call. Error: -4" + "SharedContextState context lost
+          // via Skia"). Software layer rendering avoids the GPU path here.
+          androidLayerType="software"
           style={styles.webview}
         />
 
