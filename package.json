@@ -9,6 +9,7 @@
     "web": "expo start --web",
     "test": "jest",
     "lint": "eslint . --cache",
+    "typecheck": "tsc --noEmit",
     "eas:preview": "eas build --platform android --profile preview",
     "eas:production": "eas build --platform android --profile production",
     "eas:local": "eas build --platform android --profile local --local",
