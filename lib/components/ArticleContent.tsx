@@ -29,7 +29,8 @@ import type {
 } from '../types';
 /** Sentence `FlashList` scroll (study highlight, DB bookmark) — see `useArticleSmartScroll` in `lib/scrolling-utils.ts`. */
 import { useArticleSmartScroll } from '../scrolling-utils';
-import { hasCachedSentenceAudio } from '../useArticleAudio';
+import { resolveAudioUrl } from '../api';
+import { getCachedSentenceAudioEntry, hasCachedSentenceAudio } from '../useArticleAudio';
 import { useArticleAutoPlay } from '../useArticleAutoPlay';
 import { getCachedSentenceTranslationText } from '../useArticleTranslations';
 import { isSentenceAudioEligible } from '../sentenceAudioEligibility';
@@ -325,9 +326,32 @@ export function ArticleContent({
   const {
     play: playSentenceAudio,
     stop: stopSentenceAudio,
+    warm: warmSentenceAudio,
     playingSentenceKey,
     loadingSentenceKey,
   } = useSentenceAudioPlayer();
+
+  /**
+   * Preload the first cached clip (selection first, then reading order) into the
+   * player while it is idle, so the first tap starts without fetching the MP3.
+   */
+  const warmAudioUrl = useMemo(() => {
+    const orderedKeys = highlightedSentenceKey
+      ? [highlightedSentenceKey, ...allSentenceKeys]
+      : allSentenceKeys;
+    for (const key of orderedKeys) {
+      const entry = getCachedSentenceAudioEntry(articleAudio, key);
+      const url = resolveAudioUrl(entry?.audio_url);
+      if (url) return url;
+    }
+    return null;
+  }, [allSentenceKeys, articleAudio, highlightedSentenceKey]);
+
+  useEffect(() => {
+    if (warmAudioUrl) {
+      warmSentenceAudio(warmAudioUrl);
+    }
+  }, [warmAudioUrl, warmSentenceAudio]);
 
   const {
     onAudioPress: handleAudioPress,

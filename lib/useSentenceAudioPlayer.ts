@@ -17,12 +17,13 @@ function safePause(player: AudioPlayer | null | undefined) {
   }
 }
 
-function safeReplace(player: AudioPlayer | null | undefined, url: string) {
-  if (!player) return;
+function safeReplace(player: AudioPlayer | null | undefined, url: string): boolean {
+  if (!player) return false;
   try {
     player.replace(url);
+    return true;
   } catch {
-    // ignore
+    return false;
   }
 }
 
@@ -30,6 +31,15 @@ function safePlay(player: AudioPlayer | null | undefined) {
   if (!player) return;
   try {
     player.play();
+  } catch {
+    // ignore
+  }
+}
+
+function safeSeekTo(player: AudioPlayer | null | undefined, seconds: number) {
+  if (!player) return;
+  try {
+    void player.seekTo(seconds).catch(() => {});
   } catch {
     // ignore
   }
@@ -47,13 +57,23 @@ export type SentenceAudioPlayCallbacks = {
  *
  * Call `play(sentenceKey, resolvedUrl)` with an absolute URL from `resolveAudioUrl`.
  * Tapping the same sentence while playing or loading stops playback.
+ * Call `warm(resolvedUrl)` while idle to preload a clip the first tap will reuse.
  */
 export function useSentenceAudioPlayer() {
-  const player = useAudioPlayer(null);
+  // 100ms status polling keeps the row spinner / playing state (and the
+  // auto-play gap, which waits on `didJustFinish`) close to what is audible.
+  const player = useAudioPlayer(null, {
+    updateInterval: 100,
+    keepAudioSessionActive: true,
+  });
   const playerRef = useRef(player);
   playerRef.current = player;
 
   const status = useAudioPlayerStatus(player);
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  /** Absolute URL currently loaded in the shared player (for replay / warm). */
+  const loadedUrlRef = useRef<string | null>(null);
 
   const [playingSentenceKey, setPlayingSentenceKey] = useState<string | null>(null);
   const [loadingSentenceKey, setLoadingSentenceKey] = useState<string | null>(null);
@@ -92,6 +112,7 @@ export function useSentenceAudioPlayer() {
           : null;
       setErrorSentenceKey(sentenceKey);
       clearActiveSentence();
+      loadedUrlRef.current = null;
       safePause(playerRef.current);
       pendingCallbacks?.onError?.(sentenceKey);
     },
@@ -161,12 +182,42 @@ export function useSentenceAudioPlayer() {
       setPlayingSentenceKey(null);
 
       const activePlayer = playerRef.current;
-      safePause(activePlayer);
-      safeReplace(activePlayer, url);
+      if (!activePlayer) return;
+
+      // Same clip already prepared in the player (warm-loaded, paused, or just
+      // finished): restart it instead of re-fetching the MP3.
+      if (loadedUrlRef.current === url) {
+        if (statusRef.current.duration > 0) {
+          safeSeekTo(activePlayer, 0);
+        }
+        safePlay(activePlayer);
+        return;
+      }
+
+      // `replace` stops whatever was playing; pausing first is a redundant
+      // native state transition on the tap path.
+      loadedUrlRef.current = safeReplace(activePlayer, url) ? url : null;
       safePlay(activePlayer);
     },
     [status.playing, status.isBuffering, loadingSentenceKey, stop],
   );
+
+  /**
+   * Preload a clip into the player without starting playback. No-op while a
+   * clip is active, or once something is already loaded (the next tap reuses it
+   * via the same-URL replay path in `play`).
+   */
+  const warm = useCallback((resolvedUrl: string | null | undefined) => {
+    const url = (resolvedUrl ?? '').trim();
+    if (!url) return;
+    if (loadedUrlRef.current === url) return;
+    if (pendingSentenceKeyRef.current != null) return;
+    const current = statusRef.current;
+    if (current.playing || current.isBuffering || current.isLoaded) return;
+    const activePlayer = playerRef.current;
+    if (!activePlayer) return;
+    loadedUrlRef.current = safeReplace(activePlayer, url) ? url : null;
+  }, []);
 
   return {
     playingSentenceKey,
@@ -174,5 +225,6 @@ export function useSentenceAudioPlayer() {
     errorSentenceKey,
     play,
     stop,
+    warm,
   };
 }
