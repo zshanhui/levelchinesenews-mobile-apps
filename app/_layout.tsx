@@ -1,21 +1,13 @@
-import {
-  glitchTipEnabled,
-  navigationIntegration,
-  Sentry,
-} from '../lib/glitchtipInit';
 // Importing i18n here (not just the hook) initialises it before screens mount.
 import { useTranslation } from '../lib/i18n';
 import { FontProvider } from '../lib/FontContext';
-import { getOrCreateInstallationId } from '../lib/localDatabase';
-import { setMonitoringInstallationId } from '../lib/monitoring';
 import { NativeLanguageProvider } from '../lib/NativeLanguageContext';
 import { I18nSync } from '../lib/i18n/I18nSync';
 import { ClipboardParseButton } from '../lib/components/ClipboardParseButton';
 import { ThemeProvider, useTheme } from '../lib/ThemeContext';
 import { useRestoreArticleOnLaunch } from '../lib/useRestoreArticleOnLaunch';
-import { Stack, useNavigationContainerRef } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
 function WebUnsupportedScreen() {
@@ -56,24 +48,6 @@ function RootContent() {
 }
 
 function NativeRootLayout() {
-  const navigationRef = useNavigationContainerRef();
-
-  useEffect(() => {
-    getOrCreateInstallationId()
-      .then((installationId) => {
-        setMonitoringInstallationId(installationId);
-      })
-      .catch((err) => {
-        console.warn('Failed to initialize installation id:', err);
-      });
-  }, []);
-
-  useEffect(() => {
-    if (glitchTipEnabled && navigationRef && navigationIntegration) {
-      navigationIntegration.registerNavigationContainer(navigationRef);
-    }
-  }, [navigationRef]);
-
   return (
     <ThemeProvider>
       <RootContent />
@@ -115,4 +89,4 @@ const webGateStyles = StyleSheet.create({
   },
 });
 
-export default glitchTipEnabled ? Sentry.wrap(RootLayout) : RootLayout;
+export default RootLayout;

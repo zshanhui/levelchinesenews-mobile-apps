@@ -20,10 +20,6 @@ We collect very little data. Here is what we do and do not collect:
 
 Saved articles, bookmarks, dictionary entries, reading preferences (theme, font size, language), and article cache are all stored locally on your device. **We never have access to this data** — it never leaves your device.
 
-### Crash & error reports
-
-The app automatically sends anonymous crash and error reports to a self-hosted error-monitoring service (GlitchTip). These reports include a random device-generated ID, device model, OS version, and error details. They do not include your name, email, or any content you have read. This data is used solely to find and fix bugs.
-
 ### Article URLs you submit
 
 When you use the "Parse" feature to submit a news article URL, we store that URL on our server in order to process the article. We do not link submitted URLs to any personal identity.
@@ -40,7 +36,6 @@ When you use the "Parse" feature to submit a news article URL, we store that URL
 
 The app interacts with the following third-party services:
 
-- **GlitchTip** (self-hosted) — receives anonymous crash reports as described above.
 - **Pleco** — if you choose to look up a word in the Pleco dictionary app, the word is passed to Pleco via a URL scheme. This is initiated by you and governed by [Pleco's privacy policy](https://www.pleco.com/privacy-policy/).
 
 We do not sell, rent, or share your data with any third party for marketing or advertising purposes.

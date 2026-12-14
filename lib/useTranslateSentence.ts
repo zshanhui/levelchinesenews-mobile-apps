@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import {
   apiWriteUrl,
-  classifyPostFailureKind,
   envConfig,
   getUserFriendlyErrorMessage,
   postWithTimeout,
@@ -9,7 +8,6 @@ import {
 import { TRANSLATION_POST_TIMEOUT_MS } from './constants';
 import { useNativeLanguage } from './NativeLanguageContext';
 import { useTranslation } from './i18n';
-import { captureTrackedException } from './monitoring';
 import { TranslationKind, type TranslationResponse } from './types';
 import { translationLangForNative } from './useArticleTranslations';
 
@@ -74,22 +72,6 @@ export function useTranslateSentence() {
       } catch (err) {
         const message = getUserFriendlyErrorMessage(err, t('somethingWentWrong'));
         setError(message);
-        captureTrackedException(err instanceof Error ? err : new Error(message), {
-          level: 'warning',
-          tags: {
-            feature: 'sentence_translation_post',
-            failure_kind: classifyPostFailureKind(err),
-          },
-          contexts: {
-            translation_request: {
-              article_id: params.articleId,
-              paragraph_index: params.paragraphIndex,
-              sentence_index: params.sentenceIndex,
-              target_lang: targetLang,
-              source_text_length: trimmed.length,
-            },
-          },
-        });
         throw err instanceof Error ? err : new Error(message);
       }
     },

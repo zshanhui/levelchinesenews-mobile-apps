@@ -1,14 +1,12 @@
 import { useCallback, useState } from 'react';
 import {
   apiWriteUrl,
-  classifyPostFailureKind,
   envConfig,
   getUserFriendlyErrorMessage,
   postWithTimeout,
 } from './api';
 import { AUDIO_POST_TIMEOUT_MS } from './constants';
 import { useTranslation } from './i18n';
-import { captureTrackedException } from './monitoring';
 import { AudioKind, type AudioPostResponse } from './types';
 
 /** Serialize POST `/audio` so only one request runs at a time (queued). */
@@ -71,22 +69,6 @@ export function useCreateSentenceAudio() {
       } catch (err) {
         const message = getUserFriendlyErrorMessage(err, t('somethingWentWrong'));
         setError(message);
-        captureTrackedException(err instanceof Error ? err : new Error(message), {
-          level: 'warning',
-          tags: {
-            feature: 'sentence_audio_post',
-            failure_kind: classifyPostFailureKind(err),
-          },
-          contexts: {
-            audio_request: {
-              article_id: params.articleId,
-              paragraph_index: params.paragraphIndex,
-              sentence_index: params.sentenceIndex,
-              voice_id: voiceId ?? null,
-              force: params.force ?? false,
-            },
-          },
-        });
         throw err instanceof Error ? err : new Error(message);
       }
     },
