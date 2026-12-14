@@ -19,7 +19,7 @@ export function useRestoreArticleOnLaunch() {
     if (!navigationState?.key) return;
 
     let cancelled = false;
-    (async () => {
+    void (async () => {
       try {
         const initialUrl = await Linking.getInitialURL();
         const fromUrl = parseArticleRouteFromUrl(initialUrl);

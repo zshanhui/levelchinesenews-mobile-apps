@@ -148,7 +148,7 @@ function createMemoryDb() {
       }
       if (q.startsWith('DELETE FROM user_saved_word_examples WHERE word_id')) {
         for (let i = examples.length - 1; i >= 0; i--) {
-          if (examples[i]!.word_id === params[0]) examples.splice(i, 1);
+          if (examples[i].word_id === params[0]) examples.splice(i, 1);
         }
         return;
       }
@@ -301,7 +301,7 @@ describe('getFirstExampleSentence', () => {
         sentenceText: '我去过中国。',
       }),
     );
-    const id = (await listWords())[0]!.id;
+    const id = (await listWords())[0].id;
     expect(await getFirstExampleSentence(id)).toEqual({
       articleId: 'art-9',
       pidx: 1,
@@ -326,7 +326,7 @@ describe('removeWord / removeExample', () => {
 
   it('removeWord deletes the word and its examples', async () => {
     await saveWord(occ('删'));
-    const id = (await listWords())[0]!.id;
+    const id = (await listWords())[0].id;
     await removeWord(id);
     expect(await listWords()).toEqual([]);
     expect(memory.examples).toEqual([]);
@@ -334,7 +334,7 @@ describe('removeWord / removeExample', () => {
 
   it('removing the last example deletes the word', async () => {
     await saveWord(occ('末'));
-    await removeExample(memory.examples[0]!.id);
+    await removeExample(memory.examples[0].id);
     expect(await listWords()).toEqual([]);
     expect(memory.examples).toEqual([]);
   });
@@ -343,7 +343,7 @@ describe('removeWord / removeExample', () => {
 describe('setWordStatus', () => {
   it('switches learned back to studying', async () => {
     await markLearned(occ('词'));
-    const id = (await listWords())[0]!.id;
+    const id = (await listWords())[0].id;
     await setWordStatus(id, 'studying');
     expect((await listWords())[0]?.status).toBe('studying');
   });
@@ -368,14 +368,14 @@ describe('learned words hide cache', () => {
 
   it('setWordStatus studying removes the word from the Set', async () => {
     await markLearned(occ('词'));
-    const id = (await listWords())[0]!.id;
+    const id = (await listWords())[0].id;
     await setWordStatus(id, 'studying');
     expect(getLearnedWordsSet().has('词')).toBe(false);
   });
 
   it('removeWord drops the surface from the Set', async () => {
     await markLearned(occ('删'));
-    const id = (await listWords())[0]!.id;
+    const id = (await listWords())[0].id;
     await removeWord(id);
     expect(getLearnedWordsSet().has('删')).toBe(false);
   });

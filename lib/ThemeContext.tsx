@@ -21,7 +21,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [isDark, setIsDarkState] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY_THEME).then((stored) => {
+    void AsyncStorage.getItem(STORAGE_KEY_THEME).then((stored) => {
       if (stored !== null) {
         setIsDarkState(stored === 'true');
       }
@@ -30,7 +30,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setDark = useCallback((value: boolean) => {
     setIsDarkState(value);
-    AsyncStorage.setItem(STORAGE_KEY_THEME, String(value));
+    void AsyncStorage.setItem(STORAGE_KEY_THEME, String(value));
   }, []);
 
   const theme = isDark ? darkTheme : lightTheme;

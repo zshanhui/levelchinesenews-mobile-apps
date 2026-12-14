@@ -2,7 +2,7 @@ import i18n, { use as i18nUse } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { translations } from './translations';
 
-i18nUse(initReactI18next).init({
+void i18nUse(initReactI18next).init({
   resources: {
     en: { translation: translations.en },
     es: { translation: translations.es },

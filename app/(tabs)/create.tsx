@@ -236,7 +236,7 @@ export default function CreateScreen() {
         if (prev.some((a) => a.item.id === result.id)) return prev;
         return [{ item: result, read: false }, ...prev];
       });
-      upsertSavedArticle(result);
+      void upsertSavedArticle(result);
     } catch (err: unknown) {
       setError(getUserFriendlyErrorMessage(err, t('somethingWentWrong')));
     } finally {
@@ -288,7 +288,7 @@ export default function CreateScreen() {
               ? { ...updated, existing: prev.existing }
               : prev,
           );
-          upsertSavedArticle(updated);
+          void upsertSavedArticle(updated);
           return updated;
         } catch {
           return null;

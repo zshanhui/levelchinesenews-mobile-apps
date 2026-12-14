@@ -40,14 +40,14 @@ export default function LocalDictSettingsScreen() {
   }, []);
 
   useEffect(() => {
-    refreshRowCount();
+    void refreshRowCount();
   }, [refreshRowCount]);
 
   useEffect(() => {
     const entriesLoaded = (rowCount ?? 0) > 0;
     const notDownloading = progress === null || progress >= 100;
     if (entriesLoaded && notDownloading) {
-      refreshRandomEntry();
+      void refreshRandomEntry();
     } else {
       setRandomEntry(null);
     }

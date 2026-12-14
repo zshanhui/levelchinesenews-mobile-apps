@@ -31,19 +31,19 @@ export function NativeLanguageProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY_NATIVE_LANGUAGE).then((stored) => {
+    void AsyncStorage.getItem(STORAGE_KEY_NATIVE_LANGUAGE).then((stored) => {
       const parsed = parseStoredNativeLanguage(stored);
       if (!parsed) return;
       setNativeLanguageState(parsed);
       if (stored && !NATIVE_LANGUAGE_CODES.has(stored)) {
-        AsyncStorage.setItem(STORAGE_KEY_NATIVE_LANGUAGE, parsed);
+        void AsyncStorage.setItem(STORAGE_KEY_NATIVE_LANGUAGE, parsed);
       }
     });
   }, []);
 
   const setNativeLanguage = useCallback((value: NativeLanguage) => {
     setNativeLanguageState(value);
-    AsyncStorage.setItem(STORAGE_KEY_NATIVE_LANGUAGE, value);
+    void AsyncStorage.setItem(STORAGE_KEY_NATIVE_LANGUAGE, value);
   }, []);
 
   const value: NativeLanguageContextValue = {

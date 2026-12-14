@@ -38,7 +38,7 @@ export function useHskWords() {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    void (async () => {
       const cached = await loadCachedHskWords();
       if (cancelled) return;
       if (cached) setWords(cached.words);

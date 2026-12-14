@@ -99,12 +99,12 @@ export function FontProvider({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY_PINYIN).then((stored) => {
+    void AsyncStorage.getItem(STORAGE_KEY_PINYIN).then((stored) => {
       if (stored !== null) {
         setShowPinyinState(stored === 'true');
       }
     });
-    AsyncStorage.getItem(STORAGE_KEY_WORD_HIGHLIGHT).then((stored) => {
+    void AsyncStorage.getItem(STORAGE_KEY_WORD_HIGHLIGHT).then((stored) => {
       if (stored !== null) {
         setShowWordHighlightState(stored === 'true');
       }
@@ -112,7 +112,7 @@ export function FontProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY_LINE_SPACING).then((stored) => {
+    void AsyncStorage.getItem(STORAGE_KEY_LINE_SPACING).then((stored) => {
       if (stored === 'compact' || stored === 'normal' || stored === 'relaxed') {
         setLineSpacingState(stored);
       }
@@ -120,7 +120,7 @@ export function FontProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY_FONT_SIZE).then((stored) => {
+    void AsyncStorage.getItem(STORAGE_KEY_FONT_SIZE).then((stored) => {
       if (stored === 'xs' || stored === 'sm' || stored === 'md' || stored === 'lg' || stored === 'xl') {
         setFontSizeState(stored);
       }
@@ -129,22 +129,22 @@ export function FontProvider({ children }: { children: React.ReactNode }) {
 
   const setShowPinyin = useCallback((value: boolean) => {
     setShowPinyinState(value);
-    AsyncStorage.setItem(STORAGE_KEY_PINYIN, String(value));
+    void AsyncStorage.setItem(STORAGE_KEY_PINYIN, String(value));
   }, []);
 
   const setShowWordHighlight = useCallback((value: boolean) => {
     setShowWordHighlightState(value);
-    AsyncStorage.setItem(STORAGE_KEY_WORD_HIGHLIGHT, String(value));
+    void AsyncStorage.setItem(STORAGE_KEY_WORD_HIGHLIGHT, String(value));
   }, []);
 
   const setLineSpacing = useCallback((value: LineSpacingLevel) => {
     setLineSpacingState(value);
-    AsyncStorage.setItem(STORAGE_KEY_LINE_SPACING, value);
+    void AsyncStorage.setItem(STORAGE_KEY_LINE_SPACING, value);
   }, []);
 
   const setFontSize = useCallback((value: FontSizeLevel) => {
     setFontSizeState(value);
-    AsyncStorage.setItem(STORAGE_KEY_FONT_SIZE, value);
+    void AsyncStorage.setItem(STORAGE_KEY_FONT_SIZE, value);
   }, []);
 
   const fancyDisplayFontStyle = fontsLoaded

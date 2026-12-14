@@ -17,7 +17,7 @@ export function useStopwords() {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    void (async () => {
       const cached = await loadCachedStopwords();
       if (cancelled) return;
       if (cached) {

@@ -182,7 +182,7 @@ export function useArticles(
           items: cached.items,
           page: 1,
           page_size: PAGE_SIZE,
-        } as ArticleListResponse;
+        };
       }
       throw new Error('No network and no cache');
     }

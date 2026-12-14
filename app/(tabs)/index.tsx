@@ -393,7 +393,7 @@ export default function ArticlesListScreen() {
   useFocusEffect(
     useCallback(() => {
       if (itemsRef.current.length === 0) {
-        loadInitial();
+        void loadInitial();
       }
       void refreshReadStatesForCurrentItems();
       void loadSavedUnread();

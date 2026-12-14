@@ -126,7 +126,7 @@ export default function SentenceExamplesScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    loadRecentSentenceSearches().then((words) => {
+    void loadRecentSentenceSearches().then((words) => {
       if (!cancelled) setRecentSearches(words);
     });
     return () => {

@@ -254,7 +254,7 @@ export function useArticleFont(
       }
     }
 
-    initializeSelectedFont();
+    void initializeSelectedFont();
 
     return () => {
       cancelled = true;

@@ -75,7 +75,7 @@ async function saveRemoteFontMetadata(
   );
 }
 
-async function filesExist(font: RemoteFontDescriptor): Promise<boolean> {
+function filesExist(font: RemoteFontDescriptor): boolean {
   return font.files.every((file) =>
     getRemoteFontFileHandle(font, file.path).exists,
   );
@@ -102,11 +102,11 @@ export async function getDownloadedRemoteFontSources(
   const saved = metadata[font.id];
   const sources = getRemoteFontSources(font);
 
-  if (saved?.version === font.version && await filesExist(font)) {
+  if (saved?.version === font.version && filesExist(font)) {
     return saved.files;
   }
 
-  if (await filesExist(font)) {
+  if (filesExist(font)) {
     await saveDownloadedMetadata(font, sources);
     return sources;
   }

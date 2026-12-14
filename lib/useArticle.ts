@@ -78,7 +78,7 @@ export function useArticle(id: string | undefined) {
   }, [id, t]);
 
   useEffect(() => {
-    fetchArticle();
+    void fetchArticle();
   }, [fetchArticle]);
 
   /** Pull-to-refresh: always fetch from network (same idea as article list refresh). */

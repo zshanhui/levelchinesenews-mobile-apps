@@ -53,7 +53,7 @@ function moveWordToTop(
   const idx = next.findIndex((w) => w.id === id);
   if (idx <= 0) return next;
   const [row] = next.splice(idx, 1);
-  return [row!, ...next];
+  return [row, ...next];
 }
 
 const ACCORDION_MS = 220;

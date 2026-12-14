@@ -378,7 +378,7 @@ export function ArticleContent({
     if (!highlightedWordKey) return null;
     const parts = highlightedWordKey.split(':');
     if (parts.length !== 3) return null;
-    const wordIndex = Number.parseInt(parts[2]!, 10);
+    const wordIndex = Number.parseInt(parts[2], 10);
     if (!Number.isFinite(wordIndex)) return null;
     return { sentenceKey: `${parts[0]}:${parts[1]}`, wordIndex };
   }, [highlightedWordKey]);

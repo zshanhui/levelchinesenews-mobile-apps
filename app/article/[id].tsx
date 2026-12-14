@@ -342,7 +342,7 @@ export default function ArticleDetailScreen() {
     setHighlightedSentenceKey(null);
     if (!id) return;
     let cancelled = false;
-    Promise.all([getReadState(id), getSentenceBookmark(id)]).then(
+    void Promise.all([getReadState(id), getSentenceBookmark(id)]).then(
       ([read, bookmarkIdx]) => {
         if (!cancelled) {
           setReadState(read);

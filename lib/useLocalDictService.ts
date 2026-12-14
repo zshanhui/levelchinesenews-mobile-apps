@@ -226,9 +226,9 @@ export async function resetLocalDict() {
   return 1;
 }
 
-export async function reportMissingDictEntries(chineseWord: string, context: string) {
+export function reportMissingDictEntries(chineseWord: string, context: string): Promise<never> {
   /* reports words from article that do not appear in the standard cedict entries
     so we can build up an extended dict with additional definitions over time
   */
-  throw new Error('Not implemented');
+  return Promise.reject(new Error(`Not implemented: ${chineseWord} (${context})`));
 }

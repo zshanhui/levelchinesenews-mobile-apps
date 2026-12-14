@@ -20,8 +20,8 @@ export function formatSentenceKey(
 export function parseSentenceKey(sentenceKey: string): SentenceIndices | null {
   const parts = sentenceKey.split(':');
   if (parts.length !== 2) return null;
-  const paragraphIndex = Number.parseInt(parts[0]!, 10);
-  const sentenceIndex = Number.parseInt(parts[1]!, 10);
+  const paragraphIndex = Number.parseInt(parts[0], 10);
+  const sentenceIndex = Number.parseInt(parts[1], 10);
   if (!Number.isInteger(paragraphIndex) || !Number.isInteger(sentenceIndex)) {
     return null;
   }
@@ -39,9 +39,9 @@ export type WordKeyIndices = {
 export function parseWordKey(wordKey: string): WordKeyIndices | null {
   const parts = wordKey.split(':');
   if (parts.length !== 3) return null;
-  const pidx = Number.parseInt(parts[0]!, 10);
-  const sidx = Number.parseInt(parts[1]!, 10);
-  const widx = Number.parseInt(parts[2]!, 10);
+  const pidx = Number.parseInt(parts[0], 10);
+  const sidx = Number.parseInt(parts[1], 10);
+  const widx = Number.parseInt(parts[2], 10);
   if (!Number.isInteger(pidx) || !Number.isInteger(sidx) || !Number.isInteger(widx)) {
     return null;
   }

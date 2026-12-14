@@ -10,7 +10,7 @@ export function I18nSync() {
   const { nativeLanguage } = useNativeLanguage();
 
   useEffect(() => {
-    i18n.changeLanguage(nativeLanguage);
+    void i18n.changeLanguage(nativeLanguage);
   }, [nativeLanguage]);
 
   return null;
