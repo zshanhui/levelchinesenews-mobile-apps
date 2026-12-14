@@ -386,6 +386,9 @@ export default function BrowserScreen() {
 
   const renderCta = () => {
     if (!isArticlePage) return null;
+    // Wait until the article page has actually loaded before offering to
+    // parse/read it, and never float the button over the error overlay.
+    if (loading || loadError || stalled) return null;
 
     if (entry?.status === 'parsing') {
       return (
