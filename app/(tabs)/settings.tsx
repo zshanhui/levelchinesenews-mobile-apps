@@ -72,6 +72,8 @@ export default function SettingsScreen() {
     setShowPinyin,
     showWordHighlight,
     setShowWordHighlight,
+    showAutoAudioMode,
+    setShowAutoAudioMode,
     lineSpacing,
     setLineSpacing,
     fontSize,
@@ -229,6 +231,18 @@ export default function SettingsScreen() {
             onValueChange={setShowWordHighlight}
             trackColor={{ false: theme.border, true: theme.accent + '66' }}
             thumbColor={showWordHighlight ? theme.accent : theme.textMuted}
+          />
+        </View>
+
+        <View style={[styles.settingRow, styles.settingRowSpaced]}>
+          <Text style={[styles.settingLabel, fancyDisplayFontStyle]}>
+            {capitalizeFirstWord(t('showAutoAudioMode'))}
+          </Text>
+          <Switch
+            value={showAutoAudioMode}
+            onValueChange={setShowAutoAudioMode}
+            trackColor={{ false: theme.border, true: theme.accent + '66' }}
+            thumbColor={showAutoAudioMode ? theme.accent : theme.textMuted}
           />
         </View>
 

@@ -278,6 +278,12 @@ export default function ArticleDetailScreen() {
     setHighlightedWordKey(null);
   }, []);
 
+  const onAutoPlaySentenceChange = useCallback((sentenceKey: string | null) => {
+    setSelectedWord(null);
+    setHighlightedWordKey(null);
+    setHighlightedSentenceKey(sentenceKey);
+  }, []);
+
   const onRefreshArticle = useCallback(async () => {
     setRefreshOverlayVisible(true);
     const started = Date.now();
@@ -641,6 +647,7 @@ export default function ArticleDetailScreen() {
                 articleId={id}
                 mergeTranslationFromPost={mergeTranslationFromPost}
                 mergeAudioFromPost={mergeAudioFromPost}
+                onAutoPlaySentenceChange={onAutoPlaySentenceChange}
               />
             ) : (
               <ScrollView

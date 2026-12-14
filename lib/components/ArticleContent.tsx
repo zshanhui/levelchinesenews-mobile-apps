@@ -15,6 +15,7 @@ import {
   type ViewStyle,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeLanguage } from '../nativeLanguage';
 import { useFont } from '../FontContext';
 import { useTheme } from '../ThemeContext';
@@ -29,7 +30,9 @@ import type {
 /** Sentence `FlashList` scroll (study highlight, DB bookmark) — see `useArticleSmartScroll` in `lib/scrolling-utils.ts`. */
 import { useArticleSmartScroll } from '../scrolling-utils';
 import { hasCachedSentenceAudio } from '../useArticleAudio';
+import { useArticleAutoPlay } from '../useArticleAutoPlay';
 import { getCachedSentenceTranslationText } from '../useArticleTranslations';
+import { isSentenceAudioEligible } from '../sentenceAudioEligibility';
 import { useSentenceAudioOnPress } from '../useSentenceAudioOnPress';
 import { useSentenceAudioPlayer } from '../useSentenceAudioPlayer';
 import { useLearnedWords } from '../useLearnedWords';
@@ -42,6 +45,7 @@ import {
   ArticleSentenceRow,
   createArticleSentenceRowStyles,
 } from './ArticleSentenceRow';
+import { AutoPlayDiskButton } from './AutoPlayDiskButton';
 
 /** One list row — flattened from `parsedContent` (paragraphs → sentences). */
 export interface ArticleSentenceListItem {
@@ -112,6 +116,8 @@ export interface ArticleContentProps {
   articleAudioLoading?: boolean;
   /** Merge POST /audio result into `articleAudio` without refetching GET */
   mergeAudioFromPost?: (res: AudioPostResponse) => void;
+  /** Called as read-all playback moves to a sentence (highlight + auto scroll); null clears it */
+  onAutoPlaySentenceChange?: (sentenceKey: string | null) => void;
 }
 
 const LINE_SPACING = {
@@ -143,13 +149,15 @@ export function ArticleContent({
   articleAudio = null,
   articleAudioLoading = false,
   mergeAudioFromPost,
+  onAutoPlaySentenceChange,
 }: ArticleContentProps) {
   const { theme, isDark } = useTheme();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const { stopwordsSet } = useStopwords();
   const { learnedSet, learnedRevision } = useLearnedWords();
   const { hideSet: hskHideSet, hideRevision: hskHideRevision } = useHskHide();
-  const { showPinyin, showWordHighlight, lineSpacing, articleFontSize, articleContentFontStyle, articleContentPinyinFontStyle } =
+  const { showPinyin, showWordHighlight, showAutoAudioMode, lineSpacing, articleFontSize, articleContentFontStyle, articleContentPinyinFontStyle } =
     useFont();
   const deferredFontSize = useDeferredValue(articleFontSize);
   const listStyles = useMemo(() => createListStyles(), []);
@@ -158,6 +166,17 @@ export function ArticleContent({
   const { flatData, sentenceKeyToIndex } = useMemo(
     () => flattenSentences(parsedContent),
     [parsedContent],
+  );
+  const allSentenceKeys = useMemo(
+    () => flatData.map((item) => item.sentenceKey),
+    [flatData],
+  );
+  const eligibleSentenceKeys = useMemo(
+    () =>
+      flatData
+        .filter((item) => isSentenceAudioEligible(item.sentence))
+        .map((item) => item.sentenceKey),
+    [flatData],
   );
 
   const onLastVisibleRef = useRef(onLastSentenceBecameVisible);
@@ -323,6 +342,39 @@ export function ArticleContent({
   });
 
   const {
+    isAutoPlaying,
+    generatingSentenceKey: autoPlayGeneratingSentenceKey,
+    toggleAutoPlay,
+    pauseAutoPlay,
+  } = useArticleAutoPlay({
+    articleId,
+    allSentenceKeys,
+    eligibleSentenceKeys,
+    highlightedSentenceKey,
+    articleAudio,
+    mergeAudioFromPost,
+    playSentenceAudio,
+    stopSentenceAudio,
+    onActiveSentenceChange: onAutoPlaySentenceChange,
+  });
+
+  useEffect(() => {
+    if (!showAutoAudioMode && isAutoPlaying) {
+      pauseAutoPlay();
+    }
+  }, [showAutoAudioMode, isAutoPlaying, pauseAutoPlay]);
+
+  const handleSentenceAudioPress = useCallback(
+    (sentenceKey: string) => {
+      if (isAutoPlaying) {
+        pauseAutoPlay();
+      }
+      handleAudioPress(sentenceKey);
+    },
+    [handleAudioPress, isAutoPlaying, pauseAutoPlay],
+  );
+
+  const {
     sentenceTranslateExpanded,
     translatingSentenceKey,
     sentenceTranslateError,
@@ -338,9 +390,12 @@ export function ArticleContent({
 
   const handleWordPress = useCallback(
     (wordText: string, pinyinText: string | null, wordKey: string, sentenceKey: string) => {
+      if (isAutoPlaying) {
+        pauseAutoPlay();
+      }
       onWordPress?.(wordText, pinyinText, wordKey, sentenceKey);
     },
-    [onWordPress]
+    [isAutoPlaying, onWordPress, pauseAutoPlay]
   );
 
   const handleSentenceBookmarkPress = useCallback(
@@ -404,7 +459,9 @@ export function ArticleContent({
         : theme.readIndicatorMuted;
       const audioAvailable = hasCachedSentenceAudio(articleAudio, sentenceKey);
       const audioIconColor = audioAvailable ? theme.error : theme.readIndicatorMuted;
-      const sentenceAudioGenerating = generatingAudioSentenceKey === sentenceKey;
+      const sentenceAudioGenerating =
+        generatingAudioSentenceKey === sentenceKey ||
+        autoPlayGeneratingSentenceKey === sentenceKey;
       const sentenceAudioLoading =
         isSelected &&
         (loadingSentenceKey === sentenceKey ||
@@ -432,7 +489,7 @@ export function ArticleContent({
           sentenceChineseText={sentenceFullText(sentence)}
           sentenceTranslateExpanded={isSelected ? sentenceTranslateExpanded : false}
           onSentenceTranslatePress={handleSentenceTranslatePress}
-          onAudioPress={() => handleAudioPress(sentenceKey)}
+          onAudioPress={() => handleSentenceAudioPress(sentenceKey)}
           audioIconColor={audioIconColor}
           audioAccessibilityLabel={
             sentenceAudioLoading
@@ -481,7 +538,8 @@ export function ArticleContent({
       bookmarkedSentenceKey,
       deferredFontSize,
       generatingAudioSentenceKey,
-      handleAudioPress,
+      autoPlayGeneratingSentenceKey,
+      handleSentenceAudioPress,
       handleSentenceTranslatePress,
       loadingSentenceKey,
       playingSentenceKey,
@@ -552,7 +610,7 @@ export function ArticleContent({
         sentenceTranslateExpanded,
       )}\0${playingSentenceKey}\0${loadingSentenceKey}\0${generatingAudioSentenceKey}\0${
         sentenceAudioError ?? ''
-      }\0${String(articleAudioLoading)}\0${articleAudioCacheKey}\0${stopwordsKey}\0${learnedRevision}\0${hskHideRevision}\0${showPinyin ? '1' : '0'}\0${deferredFontSize}`,
+      }\0${String(articleAudioLoading)}\0${articleAudioCacheKey}\0${stopwordsKey}\0${learnedRevision}\0${hskHideRevision}\0${showPinyin ? '1' : '0'}\0${deferredFontSize}\0${isAutoPlaying ? '1' : '0'}\0${autoPlayGeneratingSentenceKey ?? ''}`,
     [
       highlightedSentenceKey,
       bookmarkedSentenceKey,
@@ -561,6 +619,8 @@ export function ArticleContent({
       playingSentenceKey,
       loadingSentenceKey,
       generatingAudioSentenceKey,
+      isAutoPlaying,
+      autoPlayGeneratingSentenceKey,
       sentenceAudioError,
       articleAudioLoading,
       articleAudioCacheKey,
@@ -577,31 +637,56 @@ export function ArticleContent({
   }
 
   return (
-    <FlashList
-      ref={listRef}
-      style={StyleSheet.flatten([listStyles.listRoot, styleProp])}
-      data={flatData}
-      keyExtractor={keyExtractor}
-      renderItem={renderItem}
-      ListHeaderComponent={listHeaderComposed}
-      ListFooterComponent={listFooterComposed}
-      contentContainerStyle={contentContainerStyleProp}
-      extraData={listExtraData}
-      refreshControl={refreshControl}
-      viewabilityConfigCallbackPairs={viewabilityConfigCallbackPairs}
-      showsVerticalScrollIndicator={true}
-    />
+    <View style={listStyles.root}>
+      <FlashList
+        ref={listRef}
+        style={StyleSheet.flatten([listStyles.listRoot, styleProp])}
+        data={flatData}
+        keyExtractor={keyExtractor}
+        renderItem={renderItem}
+        ListHeaderComponent={listHeaderComposed}
+        ListFooterComponent={listFooterComposed}
+        contentContainerStyle={contentContainerStyleProp}
+        extraData={listExtraData}
+        refreshControl={refreshControl}
+        viewabilityConfigCallbackPairs={viewabilityConfigCallbackPairs}
+        showsVerticalScrollIndicator={true}
+      />
+      {showAutoAudioMode && eligibleSentenceKeys.length > 0 ? (
+        <View
+          style={[listStyles.autoPlayHost, { bottom: insets.bottom + 16 }]}
+          pointerEvents="box-none"
+        >
+          <AutoPlayDiskButton
+            isPlaying={isAutoPlaying}
+            onPress={toggleAutoPlay}
+            accessibilityLabel={
+              isAutoPlaying ? t('pauseAllSentenceAudio') : t('playAllSentenceAudio')
+            }
+          />
+        </View>
+      ) : null}
+    </View>
   );
 }
 
 function createListStyles() {
   return StyleSheet.create({
+    root: {
+      flex: 1,
+      position: 'relative',
+    },
     listRoot: {
       flex: 1,
     },
     /** Matches former body `paddingVertical` gap after hero / before mark-read. */
     sentenceListTopSpacer: {
       height: 16,
+    },
+    autoPlayHost: {
+      position: 'absolute',
+      left: 16,
+      zIndex: 20,
     },
   });
 }

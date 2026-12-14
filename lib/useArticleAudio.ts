@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from './i18n';
 import { apiReadUrl, fetchWithTimeout, getUserFriendlyErrorMessage } from './api';
 import { ARTICLE_REQUEST_TIMEOUT_MS } from './constants';
@@ -39,6 +39,32 @@ export function mergeAudioResponseIntoArticleAudio(
   };
 }
 
+/**
+ * Union a GET /audio snapshot with locally merged POST entries.
+ * Server values win for shared keys; local entries missing from the snapshot
+ * are kept so a stale in-flight GET cannot drop a just-generated clip.
+ */
+function mergeAudioSnapshots(
+  prev: ArticleAudioResponse | null,
+  next: ArticleAudioResponse,
+): ArticleAudioResponse {
+  if (!prev || prev.article_id !== next.article_id) return next;
+  const mergedSentences: ArticleAudioResponse['article_sentence'] = {
+    ...next.article_sentence,
+  };
+  for (const [sentenceKey, byVoice] of Object.entries(prev.article_sentence)) {
+    mergedSentences[sentenceKey] = {
+      ...byVoice,
+      ...(mergedSentences[sentenceKey] ?? {}),
+    };
+  }
+  return {
+    ...next,
+    default_voice_id: next.default_voice_id || prev.default_voice_id,
+    article_sentence: mergedSentences,
+  };
+}
+
 /** Cached audio entry for a sentence using the response `default_voice_id`. */
 export function getCachedSentenceAudioEntry(
   articleAudio: ArticleAudioResponse | null | undefined,
@@ -70,6 +96,8 @@ export function useArticleAudio(articleId: string | undefined, enabled: boolean)
   const [articleAudio, setArticleAudio] = useState<ArticleAudioResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const articleIdRef = useRef(articleId);
+  articleIdRef.current = articleId;
 
   const fetchArticleAudio = useCallback(async () => {
     if (!articleId || !enabled) {
@@ -78,26 +106,55 @@ export function useArticleAudio(articleId: string | undefined, enabled: boolean)
       setLoading(false);
       return;
     }
+    const requestArticleId = articleId;
     setLoading(true);
     setError(null);
     try {
-      const url = apiReadUrl('/audio', { article_id: articleId });
+      const url = apiReadUrl('/audio', { article_id: requestArticleId });
       const data = await fetchWithTimeout<ArticleAudioResponse>(
         url,
         ARTICLE_REQUEST_TIMEOUT_MS,
       );
-      setArticleAudio(data);
+      if (articleIdRef.current !== requestArticleId) return;
+      setArticleAudio((prev) => mergeAudioSnapshots(prev, data));
     } catch (err) {
+      if (articleIdRef.current !== requestArticleId) return;
       setArticleAudio(null);
       setError(getUserFriendlyErrorMessage(err, t('somethingWentWrong')));
     } finally {
-      setLoading(false);
+      if (articleIdRef.current === requestArticleId) {
+        setLoading(false);
+      }
     }
   }, [articleId, enabled, t]);
 
-  const mergeAudioFromPost = useCallback((res: AudioPostResponse) => {
-    setArticleAudio((prev) => mergeAudioResponseIntoArticleAudio(prev, res));
-  }, []);
+  /**
+   * Background GET /audio after a POST so the server-generated neighbor
+   * sentence (n+1) lands in cache without toggling loading/error UI.
+   */
+  const refreshArticleAudioSilently = useCallback(async () => {
+    if (!articleId || !enabled) return;
+    const requestArticleId = articleId;
+    try {
+      const url = apiReadUrl('/audio', { article_id: requestArticleId });
+      const data = await fetchWithTimeout<ArticleAudioResponse>(
+        url,
+        ARTICLE_REQUEST_TIMEOUT_MS,
+      );
+      if (articleIdRef.current !== requestArticleId) return;
+      setArticleAudio((prev) => mergeAudioSnapshots(prev, data));
+    } catch {
+      // Silent refresh: failures leave the POST-merged entry in place.
+    }
+  }, [articleId, enabled]);
+
+  const mergeAudioFromPost = useCallback(
+    (res: AudioPostResponse) => {
+      setArticleAudio((prev) => mergeAudioResponseIntoArticleAudio(prev, res));
+      void refreshArticleAudioSilently();
+    },
+    [refreshArticleAudioSilently],
+  );
 
   useEffect(() => {
     void fetchArticleAudio();

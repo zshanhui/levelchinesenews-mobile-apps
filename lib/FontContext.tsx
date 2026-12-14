@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { Platform } from 'react-native';
 import {
+  STORAGE_KEY_AUTO_AUDIO_MODE,
   STORAGE_KEY_FONT_SIZE,
   STORAGE_KEY_LINE_SPACING,
   STORAGE_KEY_PINYIN,
@@ -66,6 +67,9 @@ type FontContextValue = {
   /** Whether to draw corner brackets around the tapped word in article view */
   showWordHighlight: boolean;
   setShowWordHighlight: (value: boolean) => void;
+  /** Whether to show the floating read-all audio control in article view */
+  showAutoAudioMode: boolean;
+  setShowAutoAudioMode: (value: boolean) => void;
   /** Line spacing level for article content */
   lineSpacing: LineSpacingLevel;
   setLineSpacing: (value: LineSpacingLevel) => void;
@@ -97,6 +101,7 @@ export function FontProvider({ children }: { children: React.ReactNode }) {
   const articleFont = useArticleFont(systemArticleContentFontLabel);
   const [showPinyin, setShowPinyinState] = useState(true);
   const [showWordHighlight, setShowWordHighlightState] = useState(true);
+  const [showAutoAudioMode, setShowAutoAudioModeState] = useState(true);
   const [lineSpacing, setLineSpacingState] = useState<LineSpacingLevel>('normal');
   const [fontSize, setFontSizeState] = useState<FontSizeLevel>('md');
 
@@ -113,6 +118,11 @@ export function FontProvider({ children }: { children: React.ReactNode }) {
     void AsyncStorage.getItem(STORAGE_KEY_WORD_HIGHLIGHT).then((stored) => {
       if (stored !== null) {
         setShowWordHighlightState(stored === 'true');
+      }
+    });
+    void AsyncStorage.getItem(STORAGE_KEY_AUTO_AUDIO_MODE).then((stored) => {
+      if (stored !== null) {
+        setShowAutoAudioModeState(stored === 'true');
       }
     });
   }, []);
@@ -143,6 +153,11 @@ export function FontProvider({ children }: { children: React.ReactNode }) {
     void AsyncStorage.setItem(STORAGE_KEY_WORD_HIGHLIGHT, String(value));
   }, []);
 
+  const setShowAutoAudioMode = useCallback((value: boolean) => {
+    setShowAutoAudioModeState(value);
+    void AsyncStorage.setItem(STORAGE_KEY_AUTO_AUDIO_MODE, String(value));
+  }, []);
+
   const setLineSpacing = useCallback((value: LineSpacingLevel) => {
     setLineSpacingState(value);
     void AsyncStorage.setItem(STORAGE_KEY_LINE_SPACING, value);
@@ -170,6 +185,8 @@ export function FontProvider({ children }: { children: React.ReactNode }) {
       setShowPinyin,
       showWordHighlight,
       setShowWordHighlight,
+      showAutoAudioMode,
+      setShowAutoAudioMode,
       lineSpacing,
       setLineSpacing,
       fontSize,
@@ -202,6 +219,8 @@ export function FontProvider({ children }: { children: React.ReactNode }) {
       setShowPinyin,
       showWordHighlight,
       setShowWordHighlight,
+      showAutoAudioMode,
+      setShowAutoAudioMode,
       lineSpacing,
       setLineSpacing,
       fontSize,

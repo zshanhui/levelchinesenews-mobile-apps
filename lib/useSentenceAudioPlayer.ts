@@ -35,6 +35,13 @@ function safePlay(player: AudioPlayer | null | undefined) {
   }
 }
 
+export type SentenceAudioPlayCallbacks = {
+  /** Invoked once when the clip finishes playing naturally. */
+  onFinish?: (sentenceKey: string) => void;
+  /** Invoked when playback fails to start (bad URL, load/buffer timeout). */
+  onError?: (sentenceKey: string) => void;
+};
+
 /**
  * Single shared MP3 player for sentence audio in the article reader.
  *
@@ -53,6 +60,10 @@ export function useSentenceAudioPlayer() {
   const [errorSentenceKey, setErrorSentenceKey] = useState<string | null>(null);
 
   const pendingSentenceKeyRef = useRef<string | null>(null);
+  const callbacksRef = useRef<{
+    sentenceKey: string;
+    callbacks: SentenceAudioPlayCallbacks;
+  } | null>(null);
   const playGenerationRef = useRef(0);
 
   useEffect(() => {
@@ -61,6 +72,7 @@ export function useSentenceAudioPlayer() {
 
   const clearActiveSentence = useCallback(() => {
     pendingSentenceKeyRef.current = null;
+    callbacksRef.current = null;
     setPlayingSentenceKey(null);
     setLoadingSentenceKey(null);
   }, []);
@@ -74,9 +86,14 @@ export function useSentenceAudioPlayer() {
   const failSentence = useCallback(
     (sentenceKey: string) => {
       if (pendingSentenceKeyRef.current !== sentenceKey) return;
+      const pendingCallbacks =
+        callbacksRef.current?.sentenceKey === sentenceKey
+          ? callbacksRef.current.callbacks
+          : null;
       setErrorSentenceKey(sentenceKey);
       clearActiveSentence();
       safePause(playerRef.current);
+      pendingCallbacks?.onError?.(sentenceKey);
     },
     [clearActiveSentence],
   );
@@ -92,8 +109,11 @@ export function useSentenceAudioPlayer() {
   }, [status.playing]);
 
   useEffect(() => {
-    if (status.didJustFinish) {
-      clearActiveSentence();
+    if (!status.didJustFinish) return;
+    const pending = callbacksRef.current;
+    clearActiveSentence();
+    if (pending) {
+      pending.callbacks.onFinish?.(pending.sentenceKey);
     }
   }, [status.didJustFinish, clearActiveSentence]);
 
@@ -112,10 +132,15 @@ export function useSentenceAudioPlayer() {
   }, [loadingSentenceKey, failSentence]);
 
   const play = useCallback(
-    (sentenceKey: string, resolvedUrl: string) => {
+    (
+      sentenceKey: string,
+      resolvedUrl: string,
+      callbacks?: SentenceAudioPlayCallbacks,
+    ) => {
       const url = resolvedUrl.trim();
       if (!url) {
         setErrorSentenceKey(sentenceKey);
+        callbacks?.onError?.(sentenceKey);
         return;
       }
 
@@ -130,6 +155,7 @@ export function useSentenceAudioPlayer() {
 
       playGenerationRef.current += 1;
       pendingSentenceKeyRef.current = sentenceKey;
+      callbacksRef.current = callbacks ? { sentenceKey, callbacks } : null;
       setErrorSentenceKey((prev) => (prev === sentenceKey ? null : prev));
       setLoadingSentenceKey(sentenceKey);
       setPlayingSentenceKey(null);
