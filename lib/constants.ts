@@ -7,7 +7,7 @@ export const API_PREFIX = '/api/v1';
 export const REQUEST_TIMEOUT_MS = 3000;
 export const POST_TIMEOUT_MS = 10_000;
 /** POST `/scrape` — fetching and parsing a third-party news page is far slower than a generic POST. */
-export const SCRAPE_POST_TIMEOUT_MS = 15_000;
+export const SCRAPE_POST_TIMEOUT_MS = 25_000;
 /** POST `/translations` (sentence) — longer than generic POSTs (LLM / network). */
 export const TRANSLATION_POST_TIMEOUT_MS = 15_000;
 /** POST `/audio` (sentence TTS) — generation can be slow. */
