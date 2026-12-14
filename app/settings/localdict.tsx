@@ -86,7 +86,7 @@ export default function LocalDictSettingsScreen() {
     setError(null);
     setIsResetting(true);
     try {
-      const [_, __] = await Promise.all([
+      await Promise.all([
         deleteLocalDict(),
         new Promise((r) => setTimeout(r, 1000)),
       ]);

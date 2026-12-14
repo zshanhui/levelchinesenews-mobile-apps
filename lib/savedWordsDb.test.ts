@@ -1,9 +1,3 @@
-jest.mock('./localDatabase', () => ({
-  getLocalDatabase: jest.fn(),
-  userSavedWordsTableName: 'user_saved_words',
-  userSavedWordExamplesTableName: 'user_saved_word_examples',
-}));
-
 import { getLearnedWordsSet, resetLearnedWordsCache } from './learnedWordsCache';
 import { getLocalDatabase } from './localDatabase';
 import {
@@ -18,6 +12,12 @@ import {
   saveWord,
   setWordStatus,
 } from './savedWordsDb';
+
+jest.mock('./localDatabase', () => ({
+  getLocalDatabase: jest.fn(),
+  userSavedWordsTableName: 'user_saved_words',
+  userSavedWordExamplesTableName: 'user_saved_word_examples',
+}));
 
 type WordRow = {
   id: string;

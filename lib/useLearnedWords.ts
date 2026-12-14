@@ -20,7 +20,12 @@ export function useLearnedWords() {
     void refreshLearnedWordsCache();
   }, []);
 
-  const learnedSet = useMemo(() => getLearnedWordsSet(), [revision]);
+  // `revision` is the external-store trigger: getLearnedWordsSet reads the
+  // module cache, so the memo is keyed on the revision counter to recompute.
+  const learnedSet = useMemo(() => {
+    void revision;
+    return getLearnedWordsSet();
+  }, [revision]);
 
   const isLearnedWord = useCallback(
     (word: string) => (word ? learnedSet.has(word) : false),

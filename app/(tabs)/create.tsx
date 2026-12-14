@@ -247,6 +247,9 @@ export default function CreateScreen() {
 
   const { parseUrl: parseUrlParam } = useLocalSearchParams<{ parseUrl?: string | string[] }>();
   const appliedParseUrlRef = useRef<string | null>(null);
+  // Keep the latest handleFetch without re-running the deep-link effect on url changes.
+  const handleFetchRef = useRef(handleFetch);
+  handleFetchRef.current = handleFetch;
 
   useEffect(() => {
     const raw = Array.isArray(parseUrlParam) ? parseUrlParam[0] : parseUrlParam;
@@ -258,7 +261,7 @@ export default function CreateScreen() {
     if (appliedParseUrlRef.current === next) return;
     appliedParseUrlRef.current = next;
     router.setParams({ parseUrl: undefined });
-    void handleFetch(next);
+    void handleFetchRef.current(next);
   }, [parseUrlParam]);
 
   const handleReset = () => {

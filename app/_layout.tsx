@@ -3,7 +3,8 @@ import {
   navigationIntegration,
   Sentry,
 } from '../lib/glitchtipInit';
-import '../lib/i18n';
+// Importing i18n here (not just the hook) initialises it before screens mount.
+import { useTranslation } from '../lib/i18n';
 import { FontProvider } from '../lib/FontContext';
 import { getOrCreateInstallationId } from '../lib/localDatabase';
 import { setMonitoringInstallationId } from '../lib/monitoring';
@@ -16,7 +17,6 @@ import { Stack, useNavigationContainerRef } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import { useTranslation } from '../lib/i18n';
 
 function WebUnsupportedScreen() {
   const { t } = useTranslation();

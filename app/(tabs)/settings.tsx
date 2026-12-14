@@ -28,6 +28,7 @@ import { fetchAndroidLatest } from '../../lib/api';
 import type { AndroidLatestResponse } from '../../lib/types';
 import { HSK_HIDE_LEVELS, useHskHide } from '../../lib/useHskHide';
 import { showErrorFeedback } from '../../lib/showErrorFeedback';
+import { getOrCreateInstallationId } from '../../lib/localDatabase';
 
 const URL_ABOUT_PAGE = 'https://levelchinese.app/about';
 const URL_CONTACT_PAGE = 'https://levelchinese.app/contact';
@@ -50,10 +51,6 @@ export function isVersionBehind(installed: string, latest: string): boolean {
   }
   return false;
 }
-import {
-  getOrCreateInstallationId,
-} from '../../lib/localDatabase';
-
 const LINE_SPACING_OPTIONS: {
   value: LineSpacingLevel;
   labelKey: string;

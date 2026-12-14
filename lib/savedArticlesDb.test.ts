@@ -1,3 +1,6 @@
+import { computeSentenceBookmarkDisplay } from './savedArticlesDb';
+import type { ParsedParagraph } from './types';
+
 jest.mock('react-native', () => ({
   Platform: { OS: 'ios' },
 }));
@@ -12,9 +15,6 @@ jest.mock('./localDatabase', () => ({
   getLocalDatabase: jest.fn(),
   userSavedArticlesTableName: 'user_saved_articles',
 }));
-
-import { computeSentenceBookmarkDisplay } from './savedArticlesDb';
-import type { ParsedParagraph } from './types';
 
 describe('computeSentenceBookmarkDisplay', () => {
   it('returns null when parsed content is missing or empty', () => {

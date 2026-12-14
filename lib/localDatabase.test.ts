@@ -1,7 +1,3 @@
-jest.mock('expo-sqlite', () => ({
-  openDatabaseAsync: jest.fn(),
-}));
-
 import {
   LOCAL_SCHEMA_VERSION,
   runMigrations,
@@ -9,6 +5,10 @@ import {
   userSavedWordExamplesTableName,
   userSavedWordsTableName,
 } from './localDatabase';
+
+jest.mock('expo-sqlite', () => ({
+  openDatabaseAsync: jest.fn(),
+}));
 
 describe('runMigrations version 5', () => {
   it('adds saved-word tables without dropping existing user tables', async () => {
