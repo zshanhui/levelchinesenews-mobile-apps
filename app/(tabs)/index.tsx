@@ -159,9 +159,15 @@ export default function ArticlesListScreen() {
     loadMore,
     updateArticle,
   } = useArticles(topicFilterTags, lengthFilter, simplifiedFilter);
-  const { topics } = useArticleTopics();
+  const {
+    topics,
+    loading: topicsLoading,
+    refetch: refetchTopics,
+  } = useArticleTopics();
   const topicsRef = useRef(topics);
   topicsRef.current = topics;
+  const topicsLoadingRef = useRef(topicsLoading);
+  topicsLoadingRef.current = topicsLoading;
 
   const [readByArticleId, setReadByArticleId] = useState<Record<string, boolean>>(
     {},
@@ -212,9 +218,16 @@ export default function ArticlesListScreen() {
       setLengthFilter(null);
     } else if (key === 'tech') {
       setSimplifiedFilter(false);
-      setActiveTopicKey(ALL_TECH_TOPIC_KEY);
       const tags = topicsRef.current?.[ALL_TECH_TOPIC_KEY];
-      if (tags?.length) setTopicFilterTags(tags);
+      if (tags?.length) {
+        setActiveTopicKey(ALL_TECH_TOPIC_KEY);
+        setTopicFilterTags(tags);
+      } else {
+        // Topic tags missing: drop any stale topic filter and retry the topics request.
+        clearTopicFilter();
+        setActiveTopicKey(ALL_TECH_TOPIC_KEY);
+        if (!topicsLoadingRef.current) void refetchTopics();
+      }
     } else if (key === 'latest') {
       setSimplifiedFilter(false);
       if (listViewRef.current === 'tech') clearTopicFilter();
@@ -230,7 +243,7 @@ export default function ArticlesListScreen() {
       viewSwitchTimerRef.current = null;
       setViewSwitching(false);
     }, VIEW_SWITCH_LOADING_MS);
-  }, [clearTopicFilter, closeFilterSheet]);
+  }, [clearTopicFilter, closeFilterSheet, refetchTopics]);
 
   const listSwipeResponder = useMemo(
     () =>
@@ -460,8 +473,17 @@ export default function ArticlesListScreen() {
     void upsertSavedArticle(item).then(open, open);
   }, [readByArticleId]);
 
+  const techTags = topics?.[ALL_TECH_TOPIC_KEY] ?? null;
+  const techTagsUnavailable =
+    listView === 'tech' && !topicsLoading && !techTags?.length;
+  const techTagsPending =
+    listView === 'tech' && topicsLoading && !techTags?.length;
+
   const showListSkeleton =
-    (loading && items.length === 0) || sortReloading || refreshing;
+    (loading && items.length === 0) ||
+    sortReloading ||
+    refreshing ||
+    techTagsPending;
 
   const activeFilterLabel = useMemo(() => {
     if (!activeTopicKey || !topicFilterTags?.length) return null;
@@ -517,6 +539,25 @@ export default function ArticlesListScreen() {
 
   const listBody = showListSkeleton ? (
     <ArticleListSkeleton />
+  ) : techTagsUnavailable ? (
+    <View style={styles.centerContainer}>
+      <Ionicons name="pricetags-outline" size={48} color={theme.textMuted} />
+      <Text style={styles.emptyTitle}>{t('topicFilterTagsUnavailable')}</Text>
+      <Text style={styles.emptySubtitle}>
+        {t('topicFilterTagsUnavailableHint')}
+      </Text>
+      <Pressable
+        style={styles.retryButton}
+        onPress={() => {
+          selectListView('latest');
+          void refresh();
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={t('loadLatestFeed')}
+      >
+        <Text style={styles.retryButtonText}>{t('loadLatestFeed')}</Text>
+      </Pressable>
+    </View>
   ) : error && items.length === 0 ? (
     <View style={styles.centerContainer}>
       <Ionicons name="cloud-offline-outline" size={48} color={theme.textMuted} />
