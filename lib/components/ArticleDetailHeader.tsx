@@ -75,7 +75,7 @@ export function ArticleDetailHeader({
             cachedLabel
           )}
         </View>
-        <ShareLinkButton articleId={articleId} articleTitle={title} />
+        <ShareLinkButton articleId={articleId} sourceUrl={sourceUrl} />
       </View>
       {imageUri ? (
         <View style={styles.imageWrap}>
