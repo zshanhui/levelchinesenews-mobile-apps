@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
-import * as Linking from 'expo-linking';
+import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { resolveImageUrl } from '../api';
@@ -54,7 +54,9 @@ export function ArticleDetailHeader({
               <Text style={styles.metaText}>{source}</Text>
               {sourceUrl ? (
                 <Pressable
-                  onPress={() => Linking.openURL(sourceUrl)}
+                  onPress={() =>
+                    router.push({ pathname: '/browser', params: { url: sourceUrl } })
+                  }
                   hitSlop={8}
                   accessibilityRole="link"
                   accessibilityLabel={t('openSourceArticle')}

@@ -1,4 +1,4 @@
-import * as Linking from 'expo-linking';
+import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
 import { useTranslation } from '../i18n';
@@ -31,7 +31,9 @@ export function BottomMediaSourceLink({
   return (
     <View style={styles.block} pointerEvents="box-none">
       <Pressable
-        onPress={() => void Linking.openURL(sourceUrl)}
+        onPress={() =>
+          router.push({ pathname: '/browser', params: { url: sourceUrl } })
+        }
         style={({ pressed }) => [
           styles.pressable,
           pressed && styles.pressed,
