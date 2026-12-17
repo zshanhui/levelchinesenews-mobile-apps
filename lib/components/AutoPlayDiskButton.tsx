@@ -17,6 +17,8 @@ const SPIN_DURATION_MS = 2600;
 
 type AutoPlayDiskButtonProps = {
   isPlaying: boolean;
+  /** Greyed out and non-interactive until the first sentence audio is ready. */
+  disabled?: boolean;
   onPress: () => void;
   accessibilityLabel: string;
 };
@@ -24,6 +26,7 @@ type AutoPlayDiskButtonProps = {
 /** Round vinyl-style disk FAB; the disk grooves spin while read-all playback is active. */
 export function AutoPlayDiskButton({
   isPlaying,
+  disabled = false,
   onPress,
   accessibilityLabel,
 }: AutoPlayDiskButtonProps) {
@@ -33,7 +36,7 @@ export function AutoPlayDiskButton({
   const loopRef = useRef<Animated.CompositeAnimation | null>(null);
 
   useEffect(() => {
-    if (!isPlaying) {
+    if (!isPlaying || disabled) {
       loopRef.current?.stop();
       loopRef.current = null;
       spin.setValue(0);
@@ -54,7 +57,7 @@ export function AutoPlayDiskButton({
       loopRef.current = null;
       spin.setValue(0);
     };
-  }, [isPlaying, spin]);
+  }, [isPlaying, disabled, spin]);
 
   const rotate = spin.interpolate({
     inputRange: [0, 1],
@@ -64,10 +67,15 @@ export function AutoPlayDiskButton({
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       hitSlop={8}
-      style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.pressable,
+        pressed && !disabled && styles.pressed,
+        disabled && styles.disabled,
+      ]}
       accessibilityRole="button"
-      accessibilityState={{ selected: isPlaying }}
+      accessibilityState={{ selected: isPlaying, disabled }}
       accessibilityLabel={accessibilityLabel}
     >
       <View style={styles.diskShell}>
@@ -106,6 +114,9 @@ function createStyles(theme: Theme, isDark: boolean) {
     pressed: {
       opacity: 0.88,
       transform: [{ scale: 0.97 }],
+    },
+    disabled: {
+      opacity: 0.38,
     },
     diskShell: {
       width: DISK_SIZE,

@@ -644,6 +644,7 @@ export default function ArticleDetailScreen() {
                 articleTranslationsLoading={articleTranslationsLoading}
                 articleAudio={articleAudio}
                 articleAudioLoading={articleAudioLoading}
+                articleAudioRefetch={refetchArticleAudio}
                 articleId={id}
                 mergeTranslationFromPost={mergeTranslationFromPost}
                 mergeAudioFromPost={mergeAudioFromPost}

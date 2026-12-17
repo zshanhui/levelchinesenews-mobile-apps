@@ -117,9 +117,14 @@ export interface ArticleContentProps {
   articleAudioLoading?: boolean;
   /** Merge POST /audio result into `articleAudio` without refetching GET */
   mergeAudioFromPost?: (res: AudioPostResponse) => void;
+  /** Refetch GET /audio — used to poll until the first sentence audio is ready */
+  articleAudioRefetch?: () => void | Promise<void>;
   /** Called as read-all playback moves to a sentence (highlight + auto scroll); null clears it */
   onAutoPlaySentenceChange?: (sentenceKey: string | null) => void;
 }
+
+/** Poll GET /audio while the first sentence clip is not generated yet. */
+const ARTICLE_AUDIO_READY_POLL_MS = 5000;
 
 const LINE_SPACING = {
   compact: { sentenceMarginBottom: 0, paragraphMarginBottom: 8 },
@@ -150,6 +155,7 @@ export function ArticleContent({
   articleAudio = null,
   articleAudioLoading = false,
   mergeAudioFromPost,
+  articleAudioRefetch,
   onAutoPlaySentenceChange,
 }: ArticleContentProps) {
   const { theme, isDark } = useTheme();
@@ -387,6 +393,29 @@ export function ArticleContent({
       pauseAutoPlay();
     }
   }, [showAutoAudioMode, isAutoPlaying, pauseAutoPlay]);
+
+  /** Read-all starts with the first eligible sentence; gate the FAB on its audio. */
+  const firstEligibleSentenceKey = eligibleSentenceKeys[0] ?? null;
+  const firstSentenceAudioReady =
+    firstEligibleSentenceKey != null &&
+    hasCachedSentenceAudio(articleAudio, firstEligibleSentenceKey);
+
+  // Fresh articles pre-generate sentence audio in the background; poll GET /audio
+  // every 5s until the first sentence clip lands so the FAB can enable itself.
+  useEffect(() => {
+    if (!showAutoAudioMode || !firstEligibleSentenceKey) return;
+    if (firstSentenceAudioReady) return;
+    if (!articleAudioRefetch) return;
+    const timer = setInterval(() => {
+      void articleAudioRefetch();
+    }, ARTICLE_AUDIO_READY_POLL_MS);
+    return () => clearInterval(timer);
+  }, [
+    showAutoAudioMode,
+    firstEligibleSentenceKey,
+    firstSentenceAudioReady,
+    articleAudioRefetch,
+  ]);
 
   const handleSentenceAudioPress = useCallback(
     (sentenceKey: string) => {
@@ -683,6 +712,7 @@ export function ArticleContent({
         >
           <AutoPlayDiskButton
             isPlaying={isAutoPlaying}
+            disabled={!firstSentenceAudioReady}
             onPress={toggleAutoPlay}
             accessibilityLabel={
               isAutoPlaying ? t('pauseAllSentenceAudio') : t('playAllSentenceAudio')
