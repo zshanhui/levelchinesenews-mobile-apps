@@ -124,7 +124,7 @@ export interface ArticleContentProps {
 }
 
 /** Poll GET /audio while the first sentence clip is not generated yet. */
-const ARTICLE_AUDIO_READY_POLL_MS = 5000;
+const ARTICLE_AUDIO_READY_POLL_MS = 3000;
 
 const LINE_SPACING = {
   compact: { sentenceMarginBottom: 0, paragraphMarginBottom: 8 },
@@ -401,7 +401,7 @@ export function ArticleContent({
     hasCachedSentenceAudio(articleAudio, firstEligibleSentenceKey);
 
   // Fresh articles pre-generate sentence audio in the background; poll GET /audio
-  // every 5s until the first sentence clip lands so the FAB can enable itself.
+  // every 3s until the first sentence clip lands so the FAB can enable itself.
   useEffect(() => {
     if (!showAutoAudioMode || !firstEligibleSentenceKey) return;
     if (firstSentenceAudioReady) return;
