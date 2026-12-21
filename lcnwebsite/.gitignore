@@ -31,3 +31,6 @@ notes/*
 .ideas
 src/content/notes
 .plans/*
+
+# podcast audio is served from R2 (audio.levelchinese.app), never commit it
+public/audio/podcasts/

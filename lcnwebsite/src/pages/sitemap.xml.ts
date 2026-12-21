@@ -22,12 +22,16 @@ export const GET: APIRoute = async ({ site }) => {
   const urls: { path: string; lastmod?: Date }[] = [
     { path: '/' },
     { path: '/news' },
+    { path: '/podcasts' },
     { path: '/about' },
     { path: '/contact' },
     { path: '/privacy-policy' },
     { path: '/example-sentences' },
     ...posts.map((post) => ({
-      path: `/news/${postSlug(post.id)}`,
+      path:
+        post.data.postType === 'podcast'
+          ? `/podcasts/${postSlug(post.id)}`
+          : `/news/${postSlug(post.id)}`,
       lastmod: post.data.lastUpdatedAt ?? post.data.pubDate,
     })),
   ];

@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import PostArticle from '../../components/PostArticle.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).filter(
+    (entry) => !entry.data.draft && entry.data.postType === 'podcast',
+  );
+  return posts.map((post) => ({
+    params: { slug: post.id.replace(/\.(md|mdx)$/i, '') },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+---
+
+<PostArticle post={post} backHref="/podcasts" backLabel="Back to podcasts" />

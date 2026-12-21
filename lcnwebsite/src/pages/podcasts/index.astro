@@ -1,0 +1,147 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('blog'))
+  .filter((entry) => !entry.data.draft && entry.data.postType === 'podcast')
+  .sort((a, b) => {
+    const epDiff = (b.data.episode ?? 0) - (a.data.episode ?? 0);
+    if (epDiff !== 0) return epDiff;
+    return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+  });
+
+const postSlug = (id: string) => id.replace(/\.(md|mdx)$/i, '');
+---
+
+<BaseLayout title="Podcasts | LevelChinese News" description="Chinese news podcast episodes from LevelChinese News.">
+  <section class="container news-wrap">
+    <h1>Podcasts</h1>
+    {
+      posts.length ? (
+        <div class="news-list">
+          {posts.map((post) => (
+            <article class="post-card">
+              <div class="post-kicker">
+                {post.data.episode && <span class="post-ep">Episode {post.data.episode}</span>}
+                {post.data.level && (
+                  <span class="post-level">
+                    {`${post.data.level}${post.data.tier ? ` · L${post.data.tier}` : ''}`}
+                  </span>
+                )}
+                {post.data.tags?.map((tag: string) => <span class="post-tag">{tag}</span>)}
+              </div>
+              <h2>
+                <a href={`/podcasts/${postSlug(post.id)}`}>
+                  {post.data.title}
+                  {post.data.titleEn && <span class="post-title-en">{post.data.titleEn}</span>}
+                </a>
+              </h2>
+              <p class="post-date">
+                {post.data.pubDate.toLocaleDateString('en-US', {
+                  month: 'long',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}
+              </p>
+              <p class="post-desc">{post.data.description}</p>
+              <a class="read-more" href={`/podcasts/${postSlug(post.id)}`}>Listen</a>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p>No episodes yet.</p>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .news-wrap {
+    max-width: 860px;
+  }
+
+  h1 {
+    margin: 0 0 1.35rem;
+    font-size: clamp(1.7rem, 3.2vw, 2.25rem);
+  }
+
+  .news-list {
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .post-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .post-kicker span {
+    padding: 0.12rem 0.45rem;
+    border-radius: 2px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+
+  .post-ep {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  }
+
+  .post-level {
+    color: var(--text-secondary);
+    background: color-mix(in srgb, var(--text) 7%, var(--surface));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-tag {
+    color: var(--text-muted);
+    background: color-mix(in srgb, var(--text) 5%, var(--surface));
+  }
+
+  .post-card h2 {
+    margin: 0;
+    font-size: 1.45rem;
+    line-height: 1.22;
+  }
+
+  .post-card h2 a {
+    color: var(--accent);
+  }
+
+  .post-title-en {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--text-muted);
+    font-size: 0.68em;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .post-date {
+    margin: 0.2rem 0 0.3rem;
+    color: var(--text-muted);
+    font-size: 0.84rem;
+  }
+
+  .post-desc {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .read-more {
+    margin-top: 0.35rem;
+    display: inline-block;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-size: 0.9rem;
+  }
+</style>

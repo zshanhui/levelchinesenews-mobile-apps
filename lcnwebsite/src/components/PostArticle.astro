@@ -1,0 +1,586 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  post: any;
+  backHref: string;
+  backLabel: string;
+}
+
+const { post, backHref, backLabel } = Astro.props;
+const { Content } = await render(post);
+const { audioUrl, audioUrlSlow, slowRate, series, episode, level, duration, tags, tier, sourceUrl, sourceName } = post.data;
+const sourceLabel = sourceName || (sourceUrl ? new URL(sourceUrl).hostname.replace(/^www\./, '') : '');
+const metaParts = [
+  series,
+  episode ? `Episode ${episode}` : undefined,
+  duration ? `~${duration}` : undefined,
+].filter(Boolean);
+---
+
+<BaseLayout title={`${post.data.title} | LevelChinese News`} description={post.data.description}>
+  <article
+    class:list={[
+      'container',
+      'post-wrap',
+      post.data.postType === 'newslesson' && 'post-wrap--lesson',
+    ]}
+  >
+    <a class="back-link" href={backHref}>{backLabel}</a>
+    <h1>
+      {post.data.title}
+      {tier && (
+        <span class="tier-badge" title="Approximate HSK level and difficulty level 1–3, where 1 is the easiest">
+          {level ? `${level} · ` : ''}L{tier}
+        </span>
+      )}
+      {tags && tags.length > 0 && (
+        <ul class="topic-tags" aria-label="Topics">
+          {tags.map((tag: string) => (
+            <li>{tag}</li>
+          ))}
+        </ul>
+      )}
+    </h1>
+    <p class="post-date">
+      {post.data.pubDate.toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      })}
+    </p>
+    {sourceUrl ? (
+      <p class="post-source">
+        Source: <a href={sourceUrl} target="_blank" rel="noopener noreferrer">{sourceLabel} ↗</a>
+      </p>
+    ) : (
+      sourceName && <p class="post-source">Source: {sourceName}</p>
+    )}
+    {
+      audioUrl && (
+        <div
+          class="podcast-player"
+          data-podcast-player
+          data-standard={audioUrl}
+          data-slow={audioUrlSlow ?? ''}
+        >
+          <audio controls preload="metadata" src={audioUrl}>
+            Your browser does not support audio playback. <a href={audioUrl}>Download MP3</a>.
+          </audio>
+          <div class="player-row">
+            {metaParts.length > 0 && <p class="episode-meta">{metaParts.join(' · ')}</p>}
+            <div class="speed-buttons" role="group" aria-label="Playback speed">
+              <button type="button" data-speed="standard" aria-pressed="true" class="active">
+                Standard <span>1.0×</span>
+              </button>
+              {audioUrlSlow && (
+                <button type="button" data-speed="slow" aria-pressed="false">
+                  Slow <span>{slowRate ?? '0.85×'}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )
+    }
+    <div class="post-content">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-wrap {
+    max-width: 860px;
+  }
+
+  .back-link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-size: 0.88rem;
+  }
+
+  h1 {
+    margin: 0.55rem 0 1.1rem;
+    font-size: clamp(1.7em, 4.2vw, 2.2em);
+    line-height: 1.12;
+  }
+
+  .tier-badge {
+    display: inline-block;
+    margin-left: 0.3em;
+    padding: 0.16em 0.5em;
+    color: var(--text-secondary);
+    background: color-mix(in srgb, var(--text) 7%, var(--surface));
+    border-radius: 2px;
+    font-size: 0.38em;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .post-date {
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+    font-size: 0.86rem;
+  }
+
+  .post-source {
+    margin: -0.6rem 0 1rem;
+    color: var(--text-muted);
+    font-size: 0.86rem;
+  }
+
+  .post-source a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .post-content :global(p) {
+    margin: 0 0 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .post-content :global(p.script-line) {
+    cursor: pointer;
+    padding: 0.15rem 0.35rem;
+    margin-left: -0.35rem;
+    margin-right: -0.35rem;
+    border-radius: 4px;
+    transition: background 0.15s;
+  }
+
+  .post-content :global(p.script-line:hover) {
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+
+  .post-content :global(p.script-line:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .post-content :global(p.script-line + details.translation summary) {
+    display: none;
+  }
+
+  .post-content :global(p.script-line + details.translation) {
+    margin: -0.3rem 0 1rem;
+  }
+
+  .post-content :global(p.script-line + details.translation[open] p) {
+    margin: 0;
+  }
+
+  .post-content :global(audio) {
+    display: block;
+    width: 100%;
+    margin: 0 0 0.5rem;
+  }
+
+  .podcast-player {
+    position: sticky;
+    top: calc(62px + env(safe-area-inset-top, 0px));
+    z-index: 9;
+    margin: 0 0 1.75rem;
+    padding: 0.85rem 0.95rem 0.6rem;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .podcast-player.is-stuck {
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--text) 12%, transparent);
+  }
+
+  .player-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .speed-buttons {
+    display: flex;
+    gap: 0.35rem;
+    margin-left: auto;
+  }
+
+  .speed-buttons button {
+    flex: 0 0 auto;
+    padding: 0.32rem 0.55rem;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .speed-buttons button span {
+    font-size: 0.78em;
+    font-weight: 500;
+    opacity: 0.75;
+    margin-left: 0.15rem;
+  }
+
+  .speed-buttons button:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  }
+
+  .speed-buttons button.active {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  }
+
+  .speed-buttons button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .podcast-player audio {
+    display: block;
+    width: 100%;
+    margin: 0 0 0.5rem;
+  }
+
+  @media (max-width: 560px) {
+    .podcast-player {
+      padding: 0.55rem 0.6rem 0.4rem;
+    }
+
+    .podcast-player p.episode-meta {
+      display: none;
+    }
+  }
+
+  .podcast-player p.episode-meta {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .topic-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    margin: 0 0 0 0.35em;
+    padding: 0;
+    list-style: none;
+    vertical-align: middle;
+  }
+
+  .topic-tags li {
+    padding: 0.16rem 0.45rem;
+    color: var(--text-muted);
+    background: color-mix(in srgb, var(--text) 5%, var(--surface));
+    border-radius: 2px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+
+  .post-content :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .post-content :global(mark.vocab) {
+    padding: 0 0.12em;
+    color: inherit;
+    background: color-mix(in srgb, #ffd54a 45%, transparent);
+    border-radius: 2px;
+    font-weight: 600;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .post-content :global(ul),
+  .post-content :global(ol) {
+    margin: 0.5rem 0 0.8rem;
+    padding-left: 1.1rem;
+  }
+
+  .post-content :global(li) {
+    margin: 0.25rem 0;
+    color: var(--text-secondary);
+  }
+
+  .post-content :global(ol li) {
+    margin: 0 0 1.15rem;
+  }
+
+  .post-content :global(ol li:last-child) {
+    margin-bottom: 0;
+  }
+
+  .post-content :global(h2) {
+    margin: 2.25rem 0 0.75rem;
+    font-size: clamp(1.2rem, 2vw, 1.45rem);
+    line-height: 1.2;
+  }
+
+  .post-content :global(h2 + table) {
+    margin-top: 0.35rem;
+  }
+
+  /* Section breaks (e.g. Questions) — h2s not followed by a vocabulary table */
+  .post-content :global(h2:not(:has(+ table))) {
+    margin-top: 4rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .post-content :global(table) {
+    width: 100%;
+    margin: 1.75rem 0 2.25rem;
+    border-collapse: collapse;
+    font-size: 0.94em;
+    line-height: 1.45;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 4%, transparent);
+  }
+
+  .post-content :global(thead) {
+    background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  }
+
+  .post-content :global(th) {
+    text-align: left;
+    font-weight: 650;
+    color: var(--text);
+    padding: 0.7rem 0.9rem;
+    border-bottom: 2px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+    font-size: 0.82em;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .post-content :global(td) {
+    padding: 0.62rem 0.9rem;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .post-content :global(td:first-child) {
+    color: var(--text);
+    font-weight: 550;
+    white-space: nowrap;
+  }
+
+  .post-content :global(td .vocab-en) {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--text-muted);
+    font-size: 0.86em;
+    line-height: 1.35;
+  }
+
+  .post-content :global(tbody tr:last-child td) {
+    border-bottom: none;
+  }
+
+  .post-content :global(tbody tr:nth-child(even)) {
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+  }
+
+  .post-content :global(details.translation) {
+    margin: 0.1rem 0 1.15rem;
+    border-left: 3px solid color-mix(in srgb, var(--accent) 18%, var(--border));
+    padding: 0 0 0 0.85rem;
+  }
+
+  .post-content :global(details.translation summary) {
+    cursor: pointer;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    user-select: none;
+    list-style: none;
+  }
+
+  .post-content :global(details.translation summary::-webkit-details-marker),
+  .post-content :global(details.translation summary::marker) {
+    display: none;
+  }
+
+  .post-content :global(details.translation summary::before) {
+    content: '+ ';
+    font-weight: 700;
+  }
+
+  .post-content :global(details.translation[open] summary::before) {
+    content: '− ';
+  }
+
+  .post-content :global(details.translation[open] summary) {
+    margin-bottom: 0.5rem;
+  }
+
+  .post-content :global(details.translation p) {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  @media (max-width: 560px) {
+    .post-content :global(table) {
+      font-size: 0.88em;
+    }
+
+    .post-content :global(th),
+    .post-content :global(td) {
+      padding: 0.48rem 0.42rem;
+    }
+
+    .post-content :global(th:nth-child(2)),
+    .post-content :global(th:nth-child(3)) {
+      font-size: 0.68em;
+    }
+
+    .post-content :global(th:first-child),
+    .post-content :global(td:first-child) {
+      width: 30%;
+      font-size: 0.92em;
+    }
+
+    .post-content :global(td:nth-child(2)),
+    .post-content :global(td:nth-child(3)) {
+      font-size: 0.72em;
+      line-height: 1.35;
+    }
+
+    .post-content :global(th:nth-child(2)),
+    .post-content :global(td:nth-child(2)) {
+      width: 28%;
+    }
+
+    .post-content :global(th:nth-child(3)),
+    .post-content :global(td:nth-child(3)) {
+      width: 42%;
+      word-break: break-word;
+      hyphens: auto;
+    }
+
+    .post-content :global(thead),
+    .post-content :global(tbody),
+    .post-content :global(tr) {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-podcast-player]').forEach((player) => {
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const updateStuck = () => {
+      const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+      const stuck = player.getBoundingClientRect().top <= headerBottom + 1;
+      player.classList.toggle('is-stuck', stuck);
+    };
+    updateStuck();
+    window.addEventListener('scroll', updateStuck, { passive: true });
+    window.addEventListener('resize', updateStuck);
+
+    const audio = player.querySelector('audio');
+    const buttons = Array.from(
+      player.querySelectorAll<HTMLButtonElement>('.speed-buttons button'),
+    );
+    if (!audio || !buttons.length) return;
+
+    const sources: Record<string, string> = {
+      standard: player.dataset.standard ?? '',
+      slow: player.dataset.slow ?? '',
+    };
+
+    const setActive = (speed: string) => {
+      buttons.forEach((b) => {
+        const isActive = b.dataset.speed === speed;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const speed = button.dataset.speed ?? 'standard';
+        const nextSrc = sources[speed];
+        if (!nextSrc) return;
+
+        const currentSrc = audio.currentSrc || audio.src;
+        const ratio =
+          audio.duration > 0 && Number.isFinite(audio.duration)
+            ? audio.currentTime / audio.duration
+            : 0;
+
+        setActive(speed);
+
+        if (currentSrc !== nextSrc) {
+          audio.src = nextSrc;
+          audio.load();
+          audio.play().catch(() => {});
+          if (ratio > 0.01) {
+            audio.addEventListener(
+              'loadedmetadata',
+              () => {
+                audio.currentTime = ratio * audio.duration;
+              },
+              { once: true },
+            );
+          }
+        } else {
+          audio.play().catch(() => {});
+        }
+      });
+    });
+  });
+
+  document
+    .querySelectorAll<HTMLParagraphElement>('.post-content p')
+    .forEach((paragraph) => {
+      const strong = paragraph.querySelector(':scope > strong:first-child');
+      const translation = paragraph.nextElementSibling;
+      if (!strong || !translation?.matches('details.translation')) return;
+
+      paragraph.classList.add('script-line');
+      paragraph.setAttribute('role', 'button');
+      paragraph.setAttribute('tabindex', '0');
+      paragraph.setAttribute('aria-expanded', 'false');
+      paragraph.setAttribute('title', 'Click to show the English translation');
+
+      const toggle = () => {
+        const details = translation as HTMLDetailsElement;
+        details.open = !details.open;
+        paragraph.setAttribute('aria-expanded', details.open ? 'true' : 'false');
+      };
+
+      paragraph.addEventListener('click', toggle);
+      paragraph.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggle();
+        }
+      });
+    });
+</script>

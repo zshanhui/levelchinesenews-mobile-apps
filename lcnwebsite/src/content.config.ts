@@ -2,17 +2,29 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 /** Allowed `postType` values in blog frontmatter. */
-const blogPostTypeEnum = z.enum(['news', 'htlarticle', 'newslesson']);
+const blogPostTypeEnum = z.enum(['news', 'htlarticle', 'newslesson', 'podcast']);
 
 const blog = defineCollection({
   loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
   schema: z.object({
     title: z.string(),
+    titleEn: z.string().optional(),
     description: z.string(),
     pubDate: z.date(),
     draft: z.boolean().optional().default(false),
     lastUpdatedAt: z.date().optional(),
     postType: blogPostTypeEnum.default('news'),
+    series: z.string().optional(),
+    episode: z.number().optional(),
+    level: z.string().optional(),
+    duration: z.string().optional(),
+    audioUrl: z.string().optional(),
+    audioUrlSlow: z.string().optional(),
+    slowRate: z.string().optional(),
+    tags: z.array(z.string()).optional(),
+    tier: z.number().min(1).max(3).optional(),
+    sourceUrl: z.string().url().optional(),
+    sourceName: z.string().optional(),
   }),
 });
 
