@@ -20,6 +20,10 @@ const latestPostDate = latestPost
     })
   : '';
 const lessons = posts.filter((entry) => entry.data.postType === 'newslesson');
+const latestPodcasts = posts
+  .filter((entry) => entry.data.postType === 'podcast')
+  .sort((a, b) => (b.data.episode ?? 0) - (a.data.episode ?? 0))
+  .slice(0, 5);
 const exampleSentenceWords = [
   '持之以恒',
   '温故知新',
@@ -390,6 +394,42 @@ const twoCharWords = exampleSentenceWords.filter((word) => word.length === 2);
       </ul>
     </div>
   </section>
+
+  {
+    latestPodcasts.length ? (
+      <section class="section landing-section podcasts" aria-labelledby="podcasts-heading">
+        <h2 id="podcasts-heading">Latest podcast episodes</h2>
+        <p class="podcasts-intro">
+          中文新闻慢慢听 — real news in simple Chinese, with pinyin-friendly scripts and English translations.
+        </p>
+        <ul class="podcast-links">
+          {latestPodcasts.map((podcast) => (
+            <li>
+              <a href={`/podcasts/${postSlug(podcast.id)}`}>
+                <span class="podcast-meta">
+                  {podcast.data.episode && <span class="podcast-ep">Episode {podcast.data.episode}</span>}
+                  {podcast.data.level && (
+                    <span>
+                      {`${podcast.data.level}${podcast.data.tier ? ` · L${podcast.data.tier}` : ''}`}
+                    </span>
+                  )}
+                  {podcast.data.tags?.map((tag: string) => <span>{tag}</span>)}
+                </span>
+                <span class="lesson-title">{podcast.data.title}</span>
+                {podcast.data.titleEn && <span class="podcast-title-en">{podcast.data.titleEn}</span>}
+                {podcast.data.descriptionEn && (
+                  <span class="lesson-desc">{podcast.data.descriptionEn}</span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="podcasts-all">
+          <a href="/podcasts">All podcast episodes →</a>
+        </p>
+      </section>
+    ) : null
+  }
 
   {
     lessons.length ? (
@@ -1310,6 +1350,88 @@ const twoCharWords = exampleSentenceWords.filter((word) => word.length === 2);
   .lessons {
     max-width: 800px;
     margin-inline: auto;
+  }
+
+  .podcasts {
+    max-width: 800px;
+    margin-inline: auto;
+  }
+
+  .podcasts h2 {
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+
+  .podcasts-intro {
+    margin: 0 auto 1rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .podcast-links {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .podcast-links a {
+    display: block;
+    padding: 0.85rem 0.95rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+
+  .podcast-links a:hover {
+    background: var(--surface-elevated);
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  }
+
+  .podcast-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .podcast-meta span {
+    padding: 0.08rem 0.38rem;
+    border-radius: 2px;
+    color: var(--text-muted);
+    background: color-mix(in srgb, var(--text) 6%, var(--surface));
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .podcast-meta .podcast-ep {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  }
+
+  .podcast-title-en {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    line-height: 1.35;
+  }
+
+  .podcasts-all {
+    margin: 0.8rem 0 0;
+    text-align: center;
+    font-size: 0.88rem;
+  }
+
+  .podcasts-all a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   .lessons h2 {
