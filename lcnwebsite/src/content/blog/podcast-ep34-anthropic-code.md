@@ -2,6 +2,7 @@
 title: "九成的代码是 AI 写的，为什么还在招工程师"
 titleEn: "90% of the Code Is Written by AI—So Why Are They Still Hiring Engineers?"
 description: "Anthropic 说九成代码由 AI 写，但还在招人。变化在哪里？中文新闻慢慢听 第 34 期，HSK 4–5。"
+descriptionEn: "Anthropic says 90% of its code is written by AI—yet it keeps hiring engineers. What changed? Episode 34, HSK 4–5."
 pubDate: 2027-01-07
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 34
 level: "HSK 4–5"
 duration: "7:32"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep34_hsk45_anthropic-code.mp3"
+audioBytes: 7235752
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep34_hsk45_anthropic-code_090x.mp3"
 slowRate: "0.9×"
 tags: [Work, Tech]

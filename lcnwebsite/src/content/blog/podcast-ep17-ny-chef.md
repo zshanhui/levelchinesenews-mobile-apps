@@ -2,6 +2,7 @@
 title: "一个人倒下以后，一万人走上街"
 titleEn: "After One Man Fell, Ten Thousand Took to the Streets"
 description: "纽约华裔厨师梁杰财遇袭身亡，上万人走上街头。中文新闻慢慢听 第 17 期，HSK 4–5。"
+descriptionEn: "A 42-year-old chef was attacked on a New York subway and died nine days later. Ten thousand people took to the streets. Episode 17, HSK 4–5."
 pubDate: 2026-12-21
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 17
 level: "HSK 4–5"
 duration: "7:25"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep17_hsk45_ny-chef.mp3"
+audioBytes: 7134606
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep17_hsk45_ny-chef_090x.mp3"
 slowRate: "0.9×"
 tags: [Society, Crime]

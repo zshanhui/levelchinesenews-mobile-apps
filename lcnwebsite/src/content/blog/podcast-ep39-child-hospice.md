@@ -2,6 +2,7 @@
 title: "治不好的孩子，还能做什么"
 titleEn: "When a Child Can't Be Cured, What Can Still Be Done?"
 description: "当孩子治不好时，安宁疗护能做什么？中文新闻慢慢听 第 39 期，HSK 4–5。"
+descriptionEn: "When a child can't be cured, what can hospice care still do? Episode 39, HSK 4–5. Content note: discusses seriously ill children."
 pubDate: 2027-01-12
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,9 +10,11 @@ episode: 39
 level: "HSK 4–5"
 duration: "10:31"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep39_hsk45_child-hospice.mp3"
+audioBytes: 10100026
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep39_hsk45_child-hospice_090x.mp3"
 slowRate: "0.9×"
 tags: [Health, Society]
+relatedEpisode: 18
 tier: 1
 sourceUrl: "https://www.huxiu.com/article/4912643.html"
 sourceName: "Huxiu"

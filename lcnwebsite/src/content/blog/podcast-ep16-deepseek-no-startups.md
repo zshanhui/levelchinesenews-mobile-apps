@@ -2,6 +2,7 @@
 title: "一家值五千亿的公司，没有人出去创业"
 titleEn: "A Company Worth 500 Billion, With No One Leaving to Start a Business"
 description: "DeepSeek 估值超过五千亿，员工只有几百人，几乎没有人离职创业。为什么？中文新闻慢慢听 第 16 期，HSK 4–5。"
+descriptionEn: "DeepSeek is worth over 500 billion yuan with only a few hundred staff—and almost no one leaves to start a company. Why? Episode 16, HSK 4–5."
 pubDate: 2026-12-20
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 16
 level: "HSK 4–5"
 duration: "6:10"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep16_hsk45_deepseek-no-startups.mp3"
+audioBytes: 5927958
 tags: [Tech, Business]
 tier: 2
 sourceUrl: "https://www.huxiu.com/article/4905487.html"

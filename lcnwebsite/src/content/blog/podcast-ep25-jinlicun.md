@@ -2,6 +2,7 @@
 title: "街上多了一家很像我认识的店"
 titleEn: "A New Shop on the Street That Looks Like One I Know"
 description: "一家叫“金粒村”的店，招牌很像“金粒门”。谁在付账？中文新闻慢慢听 第 25 期，HSK 4–5。"
+descriptionEn: "A new shop called Jinli Village looks a lot like Jinli Gate. Who ends up paying? Episode 25, HSK 4–5."
 pubDate: 2026-12-29
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 25
 level: "HSK 4–5"
 duration: "7:13"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep25_hsk45_jinlicun.mp3"
+audioBytes: 6938583
 tags: [Business, Brand]
 tier: 2
 sourceUrl: "https://www.huxiu.com/article/4912372.html"

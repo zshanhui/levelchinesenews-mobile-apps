@@ -1,5 +1,5 @@
 ---
-import { render } from 'astro:content';
+import { render, getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 interface Props {
@@ -10,8 +10,69 @@ interface Props {
 
 const { post, backHref, backLabel } = Astro.props;
 const { Content } = await render(post);
-const { audioUrl, audioUrlSlow, slowRate, series, episode, level, duration, tags, tier, sourceUrl, sourceName } = post.data;
+const { audioUrl, audioUrlSlow, slowRate, series, episode, level, duration, tags, tier, sourceUrl, sourceName, relatedEpisode, descriptionEn } = post.data;
+const siteOrigin = 'https://levelchinese.app';
+const slug = post.id.replace(/\.(md|mdx)$/i, '');
+const isPodcast = post.data.postType === 'podcast';
+const canonicalPath = isPodcast ? `/podcasts/${slug}` : `/news/${slug}`;
+const pageTitle = isPodcast
+  ? `${post.data.titleEn ?? post.data.title} | LevelChinese News`
+  : `${post.data.title} | LevelChinese News`;
+
+const isoDuration = (value?: string) => {
+  if (!value) return undefined;
+  const parts = value.split(':').map((n) => parseInt(n, 10));
+  if (parts.some((n) => Number.isNaN(n))) return undefined;
+  const [h, m, s] = parts.length === 3 ? parts : [0, parts[0], parts[1] ?? 0];
+  return `PT${h ? `${h}H` : ''}${m ? `${m}M` : ''}${s ? `${s}S` : ''}`;
+};
+
+const postUrl = `${siteOrigin}${canonicalPath}`;
+const jsonLd = isPodcast
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'PodcastEpisode',
+      name: post.data.titleEn ?? post.data.title,
+      alternateName: post.data.title,
+      description: post.data.description,
+      url: postUrl,
+      datePublished: post.data.pubDate.toISOString(),
+      ...(post.data.episode ? { episodeNumber: post.data.episode } : {}),
+      ...(duration ? { duration: isoDuration(duration) } : {}),
+      ...(tags?.length ? { keywords: tags.join(', ') } : {}),
+      inLanguage: ['zh-CN', 'en'],
+      partOfSeries: {
+        '@type': 'PodcastSeries',
+        name: series ?? '中文新闻慢慢听 · LevelChinese News',
+        url: `${siteOrigin}/podcasts`,
+      },
+      ...(audioUrl
+        ? {
+            associatedMedia: {
+              '@type': 'MediaObject',
+              contentUrl: audioUrl,
+              encodingFormat: 'audio/mpeg',
+            },
+          }
+        : {}),
+    }
+  : undefined;
 const sourceLabel = sourceName || (sourceUrl ? new URL(sourceUrl).hostname.replace(/^www\./, '') : '');
+let related: { href: string; episode: number; title: string; titleEn?: string } | null = null;
+if (relatedEpisode) {
+  const podcasts = await getCollection('blog');
+  const match = podcasts.find(
+    (entry) => entry.data.postType === 'podcast' && entry.data.episode === relatedEpisode,
+  );
+  if (match) {
+    related = {
+      href: `/podcasts/${match.id.replace(/\.(md|mdx)$/i, '')}`,
+      episode: relatedEpisode,
+      title: match.data.title,
+      titleEn: match.data.titleEn,
+    };
+  }
+}
 const metaParts = [
   series,
   episode ? `Episode ${episode}` : undefined,
@@ -19,7 +80,15 @@ const metaParts = [
 ].filter(Boolean);
 ---
 
-<BaseLayout title={`${post.data.title} | LevelChinese News`} description={post.data.description}>
+<BaseLayout
+  title={pageTitle}
+  description={descriptionEn ?? post.data.description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  publishedTime={post.data.pubDate.toISOString()}
+  jsonLd={jsonLd}
+  image={isPodcast ? '/images/podcast-cover.jpg' : undefined}
+>
   <article
     class:list={[
       'container',
@@ -29,7 +98,7 @@ const metaParts = [
   >
     <a class="back-link" href={backHref}>{backLabel}</a>
     <h1>
-      {post.data.title}
+      <span lang="zh-Hans">{post.data.title}</span>
       {tier && (
         <span class="tier-badge" title="Approximate HSK level and difficulty level 1–3, where 1 is the easiest">
           {level ? `${level} · ` : ''}L{tier}
@@ -43,12 +112,15 @@ const metaParts = [
         </ul>
       )}
     </h1>
+    {post.data.titleEn && <p class="post-title-en" lang="en">{post.data.titleEn}</p>}
     <p class="post-date">
-      {post.data.pubDate.toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-      })}
+      <time datetime={post.data.pubDate.toISOString()}>
+        {post.data.pubDate.toLocaleDateString('en-US', {
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric',
+        })}
+      </time>
     </p>
     {sourceUrl ? (
       <p class="post-source">
@@ -87,6 +159,18 @@ const metaParts = [
     <div class="post-content">
       <Content />
     </div>
+    {
+      related && (
+        <aside class="related-episode" aria-label="Recommended episode">
+          <span class="related-label">Recommended episode</span>
+          <a href={related.href}>
+            <span class="related-ep">Episode {related.episode}</span>
+            <span class="related-title">{related.title}</span>
+            {related.titleEn && <span class="related-title-en">{related.titleEn}</span>}
+          </a>
+        </aside>
+      )
+    }
   </article>
 </BaseLayout>
 
@@ -130,6 +214,13 @@ const metaParts = [
     font-size: 0.86rem;
   }
 
+  .post-title-en {
+    margin: -0.6rem 0 0.7rem;
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+
   .post-source {
     margin: -0.6rem 0 1rem;
     color: var(--text-muted);
@@ -140,6 +231,53 @@ const metaParts = [
     color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+
+  .related-episode {
+    margin: 2rem 0 0;
+    padding: 0.9rem 1rem;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .related-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .related-episode a {
+    display: block;
+    text-decoration: none;
+  }
+
+  .related-ep {
+    display: inline-block;
+    margin-right: 0.4rem;
+    padding: 0.1rem 0.4rem;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+    border-radius: 2px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .related-title {
+    color: var(--text);
+    font-size: 1.02rem;
+    font-weight: 600;
+  }
+
+  .related-title-en {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--text-muted);
+    font-size: 0.82rem;
   }
 
   .post-content :global(p) {

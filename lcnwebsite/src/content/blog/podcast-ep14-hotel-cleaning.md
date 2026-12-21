@@ -2,6 +2,7 @@
 title: "说一句“不用打扫”，酒店给你一杯饮料"
 titleEn: "Say “No Cleaning Needed” and the Hotel Gives You a Drink"
 description: "酒店把“打扫”变成选项：不给积分，就给饮料。省下来的成本去了哪里？中文新闻慢慢听 第 14 期，HSK 4–5。"
+descriptionEn: "Hotels are turning daily cleaning into an option, with points or a free drink as rewards. Where do the savings go? Episode 14, HSK 4–5."
 pubDate: 2026-12-18
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 14
 level: "HSK 4–5"
 duration: "7:13"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep14_hsk45_hotel-cleaning.mp3"
+audioBytes: 6936493
 tags: [Business, Service]
 tier: 1
 sourceUrl: "https://www.huxiu.com/article/4911765.html"

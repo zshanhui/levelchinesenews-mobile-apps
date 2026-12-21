@@ -2,6 +2,7 @@
 title: "一个账号，一趟非洲：AI 时代的新生意"
 titleEn: "One Account, One Trip to Africa: A New Business in the AI Era"
 description: "有人为注册一个 Claude 账号飞去非洲农村。账号怎么变成了商品？中文新闻慢慢听 第 8 期，HSK 4–5。"
+descriptionEn: "People fly to rural Africa to register Claude accounts using local identities. How did accounts become a product? Episode 8, HSK 4–5."
 pubDate: 2026-12-12
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 8
 level: "HSK 4–5"
 duration: "6:11"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep08_hsk45_claude-accounts.mp3"
+audioBytes: 5932137
 tags: [Tech, Business]
 tier: 2
 sourceUrl: "https://www.huxiu.com/article/4911733.html"

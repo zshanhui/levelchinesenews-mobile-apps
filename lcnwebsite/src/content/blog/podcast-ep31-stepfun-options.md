@@ -2,6 +2,7 @@
 title: "一张纸，值三十万还是一分钱"
 titleEn: "A Piece of Paper: Worth 300,000 or One Cent?"
 description: "阶跃星辰想回购早期员工的期权，至少十名前员工起诉。这张纸值多少？中文新闻慢慢听 第 31 期，HSK 4–5。"
+descriptionEn: "StepFun wants to buy back early employees' options, and at least ten former employees are suing. What is that piece of paper worth? Episode 31, HSK 4–5."
 pubDate: 2027-01-04
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 31
 level: "HSK 4–5"
 duration: "8:00"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep31_hsk45_stepfun-options.mp3"
+audioBytes: 7691327
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep31_hsk45_stepfun-options_090x.mp3"
 slowRate: "0.9×"
 tags: [Finance, Labor]

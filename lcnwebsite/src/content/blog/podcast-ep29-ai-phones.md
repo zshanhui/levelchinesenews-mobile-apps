@@ -2,6 +2,7 @@
 title: "AI 越热闹，做手机的越难过"
 titleEn: "The Hotter AI Gets, the Harder It Is for Phone Makers"
 description: "AI 越热闹，手机公司却越难过。芯片、内存、入口都在变。中文新闻慢慢听 第 29 期，HSK 4–5。"
+descriptionEn: "The hotter AI gets, the harder phone makers may have it, as chips, memory, and gateways shift. Episode 29, HSK 4–5."
 pubDate: 2027-01-02
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 29
 level: "HSK 4–5"
 duration: "8:41"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep29_hsk45_ai-phones.mp3"
+audioBytes: 8341672
 tags: [Tech, Product]
 tier: 3
 sourceUrl: "https://www.huxiu.com/article/4912370.html"

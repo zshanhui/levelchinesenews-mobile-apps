@@ -2,6 +2,7 @@
 title: "人均两百的小馆子，成批关门了"
 titleEn: "Two-Hundred-Yuan-Per-Person Bistros Are Closing in Batches"
 description: "bistro 在国内变成了“高级”的代名词，却成批关门。为什么？中文新闻慢慢听 第 38 期，HSK 4–5。"
+descriptionEn: "Bistros became shorthand for “high-end” in China, then started closing in batches. Episode 38, HSK 4–5."
 pubDate: 2027-01-11
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,9 +10,11 @@ episode: 38
 level: "HSK 4–5"
 duration: "9:02"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep38_hsk45_bistro.mp3"
+audioBytes: 8681891
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep38_hsk45_bistro_090x.mp3"
 slowRate: "0.9×"
 tags: [Food, Business]
+relatedEpisode: 25
 tier: 3
 sourceUrl: "https://www.huxiu.com/article/4912511.html"
 sourceName: "Huxiu"

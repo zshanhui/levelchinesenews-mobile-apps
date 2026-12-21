@@ -2,6 +2,7 @@
 title: "裁员没有上热搜，人却少了"
 titleEn: "No Headlines About Layoffs, Yet the People Are Gone"
 description: "公司不再一次裁几千人，改成一批一批地裁。人去哪儿了？中文新闻慢慢听 第 21 期，HSK 4–5。"
+descriptionEn: "Companies no longer announce layoffs of thousands—they cut in small batches, again and again. Where did the people go? Episode 21, HSK 4–5."
 pubDate: 2026-12-25
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 21
 level: "HSK 4–5"
 duration: "6:34"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep21_hsk45_rolling-layoffs.mp3"
+audioBytes: 6314988
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep21_hsk45_rolling-layoffs_090x.mp3"
 slowRate: "0.9×"
 tags: [Work, Trend]

@@ -10,6 +10,7 @@ const blog = defineCollection({
     title: z.string(),
     titleEn: z.string().optional(),
     description: z.string(),
+    descriptionEn: z.string().optional(),
     pubDate: z.date(),
     draft: z.boolean().optional().default(false),
     lastUpdatedAt: z.date().optional(),
@@ -20,11 +21,13 @@ const blog = defineCollection({
     duration: z.string().optional(),
     audioUrl: z.string().optional(),
     audioUrlSlow: z.string().optional(),
+    audioBytes: z.number().optional(),
     slowRate: z.string().optional(),
     tags: z.array(z.string()).optional(),
     tier: z.number().min(1).max(3).optional(),
     sourceUrl: z.string().url().optional(),
     sourceName: z.string().optional(),
+    relatedEpisode: z.number().optional(),
   }),
 });
 

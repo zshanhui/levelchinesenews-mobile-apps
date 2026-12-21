@@ -2,6 +2,7 @@
 title: "一天只卖了九十一块五"
 titleEn: "Only 91.5 Yuan in One Day"
 description: "北京一家儿童乐园，一天只卖了九十一块五。这不只是一家店的问题。中文新闻慢慢听 第 11 期，HSK 4–5。"
+descriptionEn: "A Beijing children's play center made only 91.5 yuan in one day. It's not just one shop's problem. Episode 11, HSK 4–5."
 pubDate: 2026-12-15
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 11
 level: "HSK 4–5"
 duration: "5:35"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep11_hsk45_birthrate.mp3"
+audioBytes: 5367474
 tags: [Society, Demographics]
 tier: 3
 sourceUrl: "https://www.huxiu.com/article/4911749.html"

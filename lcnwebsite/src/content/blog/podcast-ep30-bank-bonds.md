@@ -2,6 +2,7 @@
 title: "二十天里，银行把借钱这件事往后推了八百亿"
 titleEn: "In Twenty Days, Banks Postponed 80 Billion in Borrowing"
 description: "七家银行在二十天里推迟发债近九百亿。它们在等什么？中文新闻慢慢听 第 30 期，HSK 4–5。"
+descriptionEn: "Seven banks postponed nearly 90 billion yuan in bond sales in twenty days. What are they waiting for? Episode 30, HSK 4–5."
 pubDate: 2027-01-03
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 30
 level: "HSK 4–5"
 duration: "7:17"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep30_hsk45_bank-bonds.mp3"
+audioBytes: 6997933
 tags: [Finance, Markets]
 tier: 3
 sourceUrl: "https://www.huxiu.com/article/4912358.html"

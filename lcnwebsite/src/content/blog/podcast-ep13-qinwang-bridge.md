@@ -2,6 +2,7 @@
 title: "一座四亿八千万的桥，十年没有通车"
 titleEn: "A 480-Million-Yuan Bridge That Hasn't Opened in Ten Years"
 description: "西安秦王二桥建好快十年，一辆车都没有走过。为什么？中文新闻慢慢听 第 13 期，HSK 4–5。"
+descriptionEn: "A 480-million-yuan bridge in Xi'an has been finished for nearly ten years—with no traffic. Why? Episode 13, HSK 4–5."
 pubDate: 2026-12-17
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 13
 level: "HSK 4–5"
 duration: "6:23"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep13_hsk45_qinwang-bridge.mp3"
+audioBytes: 6135265
 tags: [Society, Infrastructure]
 tier: 3
 sourceUrl: "https://www.huxiu.com/article/4911756.html"

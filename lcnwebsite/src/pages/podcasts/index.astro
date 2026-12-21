@@ -13,9 +13,9 @@ const posts = (await getCollection('blog'))
 const postSlug = (id: string) => id.replace(/\.(md|mdx)$/i, '');
 ---
 
-<BaseLayout title="Podcasts | LevelChinese News" description="Chinese news podcast episodes from LevelChinese News.">
+<BaseLayout title="Podcasts | LevelChinese News" description="Chinese news podcast episodes from LevelChinese News." image="/images/podcast-cover.jpg">
   <section class="container news-wrap">
-    <h1>Podcasts</h1>
+    <h1>Podcasts <a class="rss-link" href="/podcasts/rss.xml">RSS</a></h1>
     {
       posts.length ? (
         <div class="news-list">
@@ -44,6 +44,9 @@ const postSlug = (id: string) => id.replace(/\.(md|mdx)$/i, '');
                 })}
               </p>
               <p class="post-desc">{post.data.description}</p>
+              {post.data.descriptionEn && (
+                <p class="post-desc post-desc-en">{post.data.descriptionEn}</p>
+              )}
               <a class="read-more" href={`/podcasts/${postSlug(post.id)}`}>Listen</a>
             </article>
           ))}
@@ -63,6 +66,19 @@ const postSlug = (id: string) => id.replace(/\.(md|mdx)$/i, '');
   h1 {
     margin: 0 0 1.35rem;
     font-size: clamp(1.7rem, 3.2vw, 2.25rem);
+  }
+
+  .rss-link {
+    margin-left: 0.5rem;
+    padding: 0.2rem 0.45rem;
+    color: var(--text-muted);
+    background: color-mix(in srgb, var(--text) 6%, var(--surface));
+    border-radius: 2px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    vertical-align: middle;
   }
 
   .news-list {
@@ -134,6 +150,12 @@ const postSlug = (id: string) => id.replace(/\.(md|mdx)$/i, '');
     color: var(--text-secondary);
     font-size: 0.9rem;
     line-height: 1.5;
+  }
+
+  .post-desc-en {
+    margin-top: 0.25rem;
+    color: var(--text-muted);
+    font-size: 0.84rem;
   }
 
   .read-more {

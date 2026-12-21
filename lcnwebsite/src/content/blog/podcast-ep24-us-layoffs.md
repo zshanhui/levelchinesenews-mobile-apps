@@ -2,6 +2,7 @@
 title: "十七万人被裁，真的是 AI 抢了饭碗吗"
 titleEn: "170,000 Laid Off—Did AI Really Steal the Jobs?"
 description: "美国科技行业前十个月裁了十七万人，同月全国裁员却是三年最低。怎么理解？中文新闻慢慢听 第 24 期，HSK 4–5。"
+descriptionEn: "US tech laid off 170,000 people in ten months—yet nationwide layoffs hit a three-year low. How? Episode 24, HSK 4–5."
 pubDate: 2026-12-28
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 24
 level: "HSK 4–5"
 duration: "6:46"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep24_hsk45_us-layoffs.mp3"
+audioBytes: 6512265
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep24_hsk45_us-layoffs_090x.mp3"
 slowRate: "0.9×"
 tags: [Work, Data]

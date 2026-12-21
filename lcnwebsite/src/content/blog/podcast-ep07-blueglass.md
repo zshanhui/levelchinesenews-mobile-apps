@@ -2,6 +2,7 @@
 title: "一杯四十九块的酸奶，为什么卖不动了"
 titleEn: "A 49-Yuan Cup of Yogurt: Why It Stopped Selling"
 description: "Blueglass 一年关了七十一家门店。贵酸奶为什么卖不动了？中文新闻慢慢听 第 7 期，HSK 4–5。"
+descriptionEn: "Blueglass closed dozens of stores in a year. Why did expensive yogurt stop selling? Episode 7, HSK 4–5."
 pubDate: 2026-12-11
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 7
 level: "HSK 4–5"
 duration: "6:14"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep07_hsk45_blueglass.mp3"
+audioBytes: 5985636
 tags: [Food, Consumer]
 tier: 1
 sourceUrl: "https://www.huxiu.com/article/4911683.html"

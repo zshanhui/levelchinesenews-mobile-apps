@@ -2,6 +2,7 @@
 title: "一天一万个外国人，拖着箱子来买货"
 titleEn: "Ten Thousand Foreigners a Day, Pulling Suitcases to Buy Goods"
 description: "深圳华强北，每天一万多名外国客商拖着箱子来采购。为什么？中文新闻慢慢听 第 19 期，HSK 4–5。"
+descriptionEn: "More than ten thousand foreign buyers a day come to Shenzhen's Huaqiangbei with suitcases and shopping lists. Episode 19, HSK 4–5."
 pubDate: 2026-12-23
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 19
 level: "HSK 4–5"
 duration: "6:58"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep19_hsk45_huaqiangbei.mp3"
+audioBytes: 6704108
 tags: [Business, Trade]
 tier: 1
 sourceUrl: "https://www.huxiu.com/article/4911998.html"

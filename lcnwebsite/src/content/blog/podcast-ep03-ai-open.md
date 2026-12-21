@@ -2,6 +2,7 @@
 title: "担心模型被滥用：中国 AI 企业收紧开放"
 titleEn: "Worried About Misuse, Chinese AI Companies Tighten Their Openness"
 description: "以前中国 AI 公司推崇开放模型，现在开始收紧。为什么？中文新闻慢慢听 第 3 期，HSK 4–5。"
+descriptionEn: "Chinese AI companies used to champion open models—now they are tightening access. Why? Episode 3, HSK 4–5."
 pubDate: 2026-12-09
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 3
 level: "HSK 4–5"
 duration: "6:00"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep03_hsk45_ai-open.mp3"
+audioBytes: 5762446
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep03_hsk45_ai-open_085x.mp3"
 tags: [Tech, Policy]
 tier: 2

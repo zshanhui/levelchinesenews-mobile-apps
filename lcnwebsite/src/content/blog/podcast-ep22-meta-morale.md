@@ -2,6 +2,7 @@
 title: "裁掉八千人以后，公司开始发零食"
 titleEn: "After Laying Off 8,000 People, the Company Started Handing Out Snacks"
 description: "裁员之后士气降到最低，公司发零食、办比赛。福利补得上吗？中文新闻慢慢听 第 22 期，HSK 4–5。"
+descriptionEn: "After laying off 8,000 people and hitting rock-bottom morale, a company started handing out snacks and holding hackathons. Episode 22, HSK 4–5."
 pubDate: 2026-12-26
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 22
 level: "HSK 4–5"
 duration: "6:29"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep22_hsk45_meta-morale.mp3"
+audioBytes: 6233904
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep22_hsk45_meta-morale_090x.mp3"
 slowRate: "0.9×"
 tags: [Work, Morale]

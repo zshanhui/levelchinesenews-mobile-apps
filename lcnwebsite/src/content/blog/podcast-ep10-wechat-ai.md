@@ -2,6 +2,7 @@
 title: "十四亿人的入口，用户却想关掉它"
 titleEn: "The Gateway for 1.4 Billion People That Users Want to Turn Off"
 description: "微信做了 AI 助手，用户的第一反应却是“怎么关掉”。中文新闻慢慢听 第 10 期，HSK 4–5。"
+descriptionEn: "WeChat built an AI assistant—and users' first reaction was “how do I turn it off?” Episode 10, HSK 4–5."
 pubDate: 2026-12-14
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 10
 level: "HSK 4–5"
 duration: "6:35"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep10_hsk45_wechat-ai.mp3"
+audioBytes: 6323347
 tags: [Tech, Product]
 tier: 3
 sourceUrl: "https://www.huxiu.com/article/4911752.html"

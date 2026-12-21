@@ -2,6 +2,7 @@
 title: "同一份名单上，一个救人的医生和一个举报人"
 titleEn: "On the Same List: A Doctor Who Saves Lives and a Whistleblower"
 description: "《自然》年度十大人物里，一个是新药研究者，一个是论文打假人。中文新闻慢慢听 第 18 期，HSK 4–5。"
+descriptionEn: "Nature's list of ten people includes a doctor who helped develop a new cancer drug and a whistleblower who exposed flawed research. Episode 18, HSK 4–5."
 pubDate: 2026-12-22
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 18
 level: "HSK 4–5"
 duration: "7:14"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep18_hsk45_nature-pairs.mp3"
+audioBytes: 6949450
 tags: [Society, Ethics]
 tier: 1
 sourceUrl: "https://www.huxiu.com/article/4912022.html"

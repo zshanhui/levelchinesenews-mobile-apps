@@ -2,6 +2,7 @@
 title: "三个月，买了三家还没有产品的公司"
 titleEn: "In Three Months, Bought Three Companies With No Product Yet"
 description: "DeepSeek 三个月投资三家机器人相关公司，还开始招人。它在提前布局什么？中文新闻慢慢听 第 32 期，HSK 4–5。"
+descriptionEn: "DeepSeek invested in three robotics-related companies in three months and started hiring for embodied AI. Episode 32, HSK 4–5."
 pubDate: 2027-01-05
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 32
 level: "HSK 4–5"
 duration: "8:10"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep32_hsk45_deepseek-robots.mp3"
+audioBytes: 7853496
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep32_hsk45_deepseek-robots_090x.mp3"
 slowRate: "0.9×"
 tags: [Tech, Strategy]

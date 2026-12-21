@@ -2,6 +2,7 @@
 title: "一份给小孩的套餐，大人开始抢着买"
 titleEn: "A Kids' Meal That Adults Started Racing to Buy"
 description: "儿童套餐卖得更多，买的人却变成了成年人。为什么？中文新闻慢慢听 第 27 期，HSK 4–5。"
+descriptionEn: "Kids' meals are selling more than ever—but the buyers are adults. Why? Episode 27, HSK 4–5."
 pubDate: 2026-12-31
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 27
 level: "HSK 4–5"
 duration: "8:30"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep27_hsk45_kids-meal.mp3"
+audioBytes: 8171145
 tags: [Food, Culture]
 tier: 1
 sourceUrl: "https://www.huxiu.com/article/4912369.html"

@@ -2,6 +2,7 @@
 title: "一家日本公司，关掉在中国的最后一家工厂"
 titleEn: "A Japanese Company Closes Its Last Factory in China"
 description: "资生堂把上海的工厂停产，只留下品牌和研发。这是为什么？中文新闻慢慢听 第 6 期，HSK 4–5。"
+descriptionEn: "Shiseido is halting production at its Shanghai factory and keeping only brands and R&D. Why? Episode 6, HSK 4–5."
 pubDate: 2026-12-10
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 6
 level: "HSK 4–5"
 duration: "5:58"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep06_hsk45_shiseido-factory.mp3"
+audioBytes: 5722322
 tags: [Business, Manufacturing]
 tier: 2
 sourceUrl: "https://www.huxiu.com/article/4911728.html"

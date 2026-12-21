@@ -2,6 +2,7 @@
 title: "雪场开了，人更多了，钱却没进来"
 titleEn: "The Ski Resort Opened, More People Came—But the Money Didn't"
 description: "滑雪人次在涨，但新客人没怎么涨。雪场的钱为什么难赚？中文新闻慢慢听 第 28 期，HSK 4–5。"
+descriptionEn: "Ski visits are up, but new skiers aren't. Why is it hard for ski resorts to make money? Episode 28, HSK 4–5."
 pubDate: 2027-01-01
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 28
 level: "HSK 4–5"
 duration: "7:11"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep28_hsk45_ski-resort.mp3"
+audioBytes: 6907236
 tags: [Business, Leisure]
 tier: 3
 sourceUrl: "https://www.huxiu.com/article/4912365.html"

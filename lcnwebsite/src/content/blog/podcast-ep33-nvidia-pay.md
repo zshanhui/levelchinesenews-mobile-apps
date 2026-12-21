@@ -2,6 +2,7 @@
 title: "他的年薪变成了一美元"
 titleEn: "His Annual Salary Became One Dollar"
 description: "英伟达老板黄仁勋把年薪降到一美元，同一天公司承认内控有缺陷。中文新闻慢慢听 第 33 期，HSK 4–5。"
+descriptionEn: "Nvidia cut its CEO's salary to one dollar the same day it admitted internal-control deficiencies. Episode 33, HSK 4–5."
 pubDate: 2027-01-06
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 33
 level: "HSK 4–5"
 duration: "8:56"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep33_hsk45_nvidia-pay.mp3"
+audioBytes: 8591194
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep33_hsk45_nvidia-pay_090x.mp3"
 slowRate: "0.9×"
 tags: [Tech, Finance]

@@ -2,6 +2,7 @@
 title: "他不急着通关，先给游戏里的自己拍张照"
 titleEn: "He Isn't in a Hurry to Finish the Game—First He Takes a Photo of Himself in It"
 description: "有人花钱请人给游戏角色拍照，一单几块钱。这门生意卖的是什么？中文新闻慢慢听 第 26 期，HSK 4–5。"
+descriptionEn: "Gamers are paying others to photograph their game characters—and the business sells taste, not technique. Episode 26, HSK 4–5."
 pubDate: 2026-12-30
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 26
 level: "HSK 4–5"
 duration: "7:38"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep26_hsk45_game-photo.mp3"
+audioBytes: 7334390
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep26_hsk45_game-photo_090x.mp3"
 slowRate: "0.9×"
 tags: [Culture, Digital]

@@ -2,6 +2,7 @@
 title: "花钱请人打扫，为什么更累了"
 titleEn: "Why Paying Someone to Clean Made Her More Tired"
 description: "花钱请阿姨，本来想减负，结果更累。好服务为什么难找？中文新闻慢慢听 第 37 期，HSK 4–5。"
+descriptionEn: "Paying someone to clean was supposed to save time—but it turned into more work. Why is good service hard to find? Episode 37, HSK 4–5."
 pubDate: 2027-01-10
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,9 +10,11 @@ episode: 37
 level: "HSK 4–5"
 duration: "9:47"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep37_hsk45_housekeeping.mp3"
+audioBytes: 9399527
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep37_hsk45_housekeeping_090x.mp3"
 slowRate: "0.9×"
 tags: [Life, Service]
+relatedEpisode: 14
 tier: 2
 sourceUrl: "https://www.huxiu.com/article/4912476.html"
 sourceName: "Huxiu"

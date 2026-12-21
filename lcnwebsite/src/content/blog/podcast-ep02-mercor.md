@@ -2,6 +2,7 @@
 title: "Mercor 完成 7.5 亿美元 D 轮融资，估值 200 亿美元"
 titleEn: "Mercor Raises $750M in Series D at a $20B Valuation"
 description: "一家成立三年的 AI 公司，一年里估值翻倍到两百亿美元。它到底做什么？中文新闻慢慢听 第 2 期，HSK 4–5。"
+descriptionEn: "Mercor, a three-year-old AI startup, doubled its valuation to $20B in a year. What does it actually do? Episode 2, HSK 4–5."
 pubDate: 2026-12-08
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 2
 level: "HSK 4–5"
 duration: "4:59"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep02_hsk45_mercor.mp3"
+audioBytes: 4794034
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep02_hsk45_mercor_085x.mp3"
 tags: [Business, Startup]
 tier: 2

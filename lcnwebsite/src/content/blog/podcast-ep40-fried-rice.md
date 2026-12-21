@@ -2,6 +2,7 @@
 title: "他们说不要彩礼，评论区吵起来了"
 titleEn: "They Said No Bride Price—and the Comments Erupted"
 description: "一对情侣在夜市卖炒饭，说不要彩礼，评论区吵起来了。中文新闻慢慢听 第 40 期，HSK 4–5。"
+descriptionEn: "A young couple selling fried rice said they won't ask for a bride price—and the comments erupted. Episode 40, HSK 4–5."
 pubDate: 2027-01-13
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,9 +10,11 @@ episode: 40
 level: "HSK 4–5"
 duration: "8:13"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep40_hsk45_fried-rice.mp3"
+audioBytes: 7894038
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep40_hsk45_fried-rice_090x.mp3"
 slowRate: "0.9×"
 tags: [Culture, Society]
+relatedEpisode: 31
 tier: 1
 sourceUrl: "https://www.huxiu.com/article/4912321.html"
 sourceName: "Huxiu"

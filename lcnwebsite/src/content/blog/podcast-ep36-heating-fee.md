@@ -2,6 +2,7 @@
 title: "为了几千块暖气费，他们在楼道里摸地板"
 titleEn: "For a Few Thousand Yuan in Heating Fees, They Touch Floors in the Hallway"
 description: "北方暖气费按面积收，热会穿墙。交还是不交？中文新闻慢慢听 第 36 期，HSK 4–5。"
+descriptionEn: "Heating in northern China is billed by area, and heat travels through walls. Pay or not? Episode 36, HSK 4–5."
 pubDate: 2027-01-09
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,9 +10,11 @@ episode: 36
 level: "HSK 4–5"
 duration: "8:50"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep36_hsk45_heating-fee.mp3"
+audioBytes: 8490883
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep36_hsk45_heating-fee_090x.mp3"
 slowRate: "0.9×"
 tags: [Life, Utilities]
+relatedEpisode: 23
 tier: 1
 sourceUrl: "https://www.huxiu.com/article/4912589.html"
 sourceName: "Huxiu"

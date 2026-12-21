@@ -2,6 +2,7 @@
 title: "逛完十家超市，他先问的是进货价"
 titleEn: "After Ten Supermarkets, the First Thing He Asked Was the Purchase Price"
 description: "一个投资人在郑州逛了十家超市。他说，看零售先看进货价。中文新闻慢慢听 第 20 期，HSK 4–5。"
+descriptionEn: "An investor visited ten supermarkets in Zhengzhou and started by asking about purchase prices. Episode 20, HSK 4–5."
 pubDate: 2026-12-24
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 20
 level: "HSK 4–5"
 duration: "7:20"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep20_hsk45_zhengzhou-retail.mp3"
+audioBytes: 7043909
 tags: [Business, Retail]
 tier: 1
 sourceUrl: "https://www.huxiu.com/article/4912003.html"

@@ -2,6 +2,7 @@
 title: "十秒的回答变成五秒，靠的不是新机器"
 titleEn: "Turning a Ten-Second Answer into Five Seconds—Without New Machines"
 description: "模型没变大，机器也没换，速度却快了六到八成。中文新闻慢慢听 第 15 期，HSK 4–5。"
+descriptionEn: "A ten-second AI answer now takes five—without bigger models or new machines. How? Episode 15, HSK 4–5."
 pubDate: 2026-12-19
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 15
 level: "HSK 4–5"
 duration: "6:34"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep15_hsk45_deepseek-dspark.mp3"
+audioBytes: 6304957
 tags: [Tech, Engineering]
 tier: 2
 sourceUrl: "https://www.huxiu.com/article/4870983.html"

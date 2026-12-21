@@ -2,6 +2,7 @@
 title: "梁杰财地铁遇袭案：三名少年嫌犯，为什么量刑不一样"
 titleEn: "Liang Jiecai Subway Attack: Why the Three Teenage Suspects Face Different Sentences"
 description: "纽约华裔厨师梁杰财在地铁站被三名青少年袭击身亡。同样是嫌犯，十三岁、十五岁和十七岁的结果为什么会差这么多？中文新闻慢慢听 第 1 期，HSK 4–5。"
+descriptionEn: "Liang Jiecai, a Chinese-American chef, was attacked in a Brooklyn subway station and died. Why do the three teenage suspects face such different sentences? Episode 1 of Chinese News Slowly, HSK 4–5."
 pubDate: 2026-12-08
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 1
 level: "HSK 4–5"
 duration: "3:25"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep01_hsk45_liang-jiecai.mp3"
+audioBytes: 3278096
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep01_hsk45_liang-jiecai_085x.mp3"
 tags: [Society, Crime]
 tier: 1

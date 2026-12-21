@@ -2,6 +2,7 @@
 title: "软件按人头收费，现在人头不需要那么多了"
 titleEn: "Software Charged Per Head—Now Fewer Heads Are Needed"
 description: "AI 助手替员工做事，软件按人头收费的模式遇到麻烦。中文新闻慢慢听 第 23 期，HSK 4–5。"
+descriptionEn: "AI assistants now do work that used to need employees, breaking software's per-seat pricing model. Episode 23, HSK 4–5."
 pubDate: 2026-12-27
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 23
 level: "HSK 4–5"
 duration: "6:38"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep23_hsk45_saas-layoffs.mp3"
+audioBytes: 6370576
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep23_hsk45_saas-layoffs_090x.mp3"
 slowRate: "0.9×"
 tags: [Tech, Work]

@@ -2,6 +2,7 @@
 title: "特斯拉和 SpaceX 因估值僵局，终止巨额并购谈判"
 titleEn: "Tesla and SpaceX End Huge Merger Talks Over Valuation Deadlock"
 description: "两家万亿级的公司本来要合并，最后为什么没谈成？中文新闻慢慢听 第 4 期，HSK 4–5。"
+descriptionEn: "Two trillion-dollar companies planned to merge. Why did the talks collapse? Episode 4, HSK 4–5."
 pubDate: 2026-12-08
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 4
 level: "HSK 4–5"
 duration: "5:43"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep04_hsk45_tesla-spacex.mp3"
+audioBytes: 5483249
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep04_hsk45_tesla-spacex_085x.mp3"
 tags: [Business, Deal]
 tier: 2

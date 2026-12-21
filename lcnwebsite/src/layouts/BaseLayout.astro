@@ -5,9 +5,28 @@ import { siteConfig } from '../config/site';
 interface Props {
   title: string;
   description?: string;
+  canonicalPath?: string;
+  ogType?: string;
+  publishedTime?: string;
+  image?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { title, description = 'Learn Chinese by reading real native-level content with built-in dictionary, pinyin, and study tools.' } = Astro.props;
+const {
+  title,
+  description = 'Learn Chinese by reading real native-level content with built-in dictionary, pinyin, and study tools.',
+  canonicalPath,
+  ogType = 'website',
+  publishedTime,
+  image = '/screenshots/showcase/article-reader-translation-en.jpg',
+  jsonLd,
+} = Astro.props;
+
+const siteOrigin = (Astro.site ?? new URL('https://levelchinese.app')).origin;
+const rawPath = canonicalPath ?? Astro.url.pathname;
+const normalizedPath = rawPath.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+const canonicalUrl = new URL(normalizedPath, siteOrigin).href;
+const imageUrl = new URL(image, siteOrigin).href;
 ---
 
 <!doctype html>
@@ -17,6 +36,30 @@ const { title, description = 'Learn Chinese by reading real native-level content
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.ico" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="中文新闻慢慢听 · LevelChinese News Podcast"
+      href="/podcasts/rss.xml"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:site_name" content="LevelChinese News" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={imageUrl} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+    )}
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link
       rel="stylesheet"

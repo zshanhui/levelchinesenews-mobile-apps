@@ -2,6 +2,7 @@
 title: "一个小城市，一年造 91 艘船"
 titleEn: "A Small City Builds 91 Ships in One Year"
 description: "一个县级市，手里有全世界超过十分之一的造船订单。为什么是它？又有什么风险？中文新闻慢慢听 第 5 期，HSK 4–5。"
+descriptionEn: "A county-level city holds over a tenth of the world's shipbuilding orders. Why Jingjiang—and what are the risks? Episode 5, HSK 4–5."
 pubDate: 2026-12-09
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 5
 level: "HSK 4–5"
 duration: "6:44"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep05_hsk45_jingjiang-ship.mp3"
+audioBytes: 6457930
 tags: [Business, Manufacturing]
 tier: 3
 sourceUrl: "https://www.huxiu.com/article/4911737.html"

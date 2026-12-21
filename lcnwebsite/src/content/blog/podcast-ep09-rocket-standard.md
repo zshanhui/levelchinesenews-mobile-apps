@@ -2,6 +2,7 @@
 title: "火箭为什么要重复使用，为什么现在要定标准"
 titleEn: "Why Reuse Rockets—and Why Set Standards Now"
 description: "中国发布重复使用火箭标准体系，公布七个公共试验平台。中文新闻慢慢听 第 9 期，HSK 4–5。"
+descriptionEn: "China published a reusable-rocket standards system and listed seven public test platforms. Episode 9, HSK 4–5."
 pubDate: 2026-12-13
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 9
 level: "HSK 4–5"
 duration: "6:04"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep09_hsk45_rocket-standard.mp3"
+audioBytes: 5824304
 tags: [Tech, Space]
 tier: 2
 sourceUrl: "https://www.huxiu.com/article/4911677.html"

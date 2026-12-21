@@ -2,6 +2,7 @@
 title: "马斯克说了几个判断，你怎么听"
 titleEn: "Musk Made Several Predictions—How Should You Listen to Them?"
 description: "马斯克聊了九十分钟：AI、机器人、自动驾驶和政府花钱。哪些是事实，哪些是判断？中文新闻慢慢听 第 12 期，HSK 4–5。"
+descriptionEn: "Musk talked for 90 minutes about AI, robots, self-driving, and government spending. What's fact and what's judgment? Episode 12, HSK 4–5."
 pubDate: 2026-12-16
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,6 +10,7 @@ episode: 12
 level: "HSK 4–5"
 duration: "6:19"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep12_hsk45_musk-interview.mp3"
+audioBytes: 6070064
 tags: [Business, Opinion]
 tier: 2
 sourceUrl: "https://www.huxiu.com/article/4911696.html"

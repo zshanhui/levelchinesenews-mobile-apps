@@ -2,6 +2,7 @@
 title: "家里什么都有，他还是不知道往哪走"
 titleEn: "His Family Has Everything—But He Still Doesn't Know Where to Go"
 description: "一个二十二岁的人工智能专业毕业生，写下了自己的迷茫。中文新闻慢慢听 第 35 期，HSK 4–5。"
+descriptionEn: "A 22-year-old AI major graduated with no marketable skill and doesn't know where to go. Episode 35, HSK 4–5."
 pubDate: 2027-01-08
 postType: podcast
 series: "中文新闻慢慢听"
@@ -9,9 +10,11 @@ episode: 35
 level: "HSK 4–5"
 duration: "7:17"
 audioUrl: "https://audio.levelchinese.app/podcasts/ep35_hsk45_tier4-diploma.mp3"
+audioBytes: 7001695
 audioUrlSlow: "https://audio.levelchinese.app/podcasts/ep35_hsk45_tier4-diploma_090x.mp3"
 slowRate: "0.9×"
 tags: [Society, Education]
+relatedEpisode: 34
 tier: 1
 sourceUrl: "https://www.huxiu.com/article/4912612.html"
 sourceName: "Huxiu"
