@@ -10,6 +10,7 @@ interface Props {
   publishedTime?: string;
   image?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  hideFooter?: boolean;
 }
 
 const {
@@ -20,6 +21,7 @@ const {
   publishedTime,
   image = '/screenshots/showcase/article-reader-translation-en.jpg',
   jsonLd,
+  hideFooter = false,
 } = Astro.props;
 
 const siteOrigin = (Astro.site ?? new URL('https://levelchinese.app')).origin;
@@ -104,17 +106,19 @@ const imageUrl = new URL(image, siteOrigin).href;
       <slot />
     </main>
 
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <p>Copyright @ 2026 WuweiLabs</p>
-        <div class="footer-links" aria-label="Footer links">
-          <a href="/example-sentences">Search Example Sentences</a>
-          <span aria-hidden="true">|</span>
-          <a href="/privacy-policy">Privacy</a>
-          <span aria-hidden="true">|</span>
-          <a href="/contact">Contact</a>
+    {!hideFooter && (
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <p>Copyright @ 2026 WuweiLabs</p>
+          <div class="footer-links" aria-label="Footer links">
+            <a href="/example-sentences">Search Example Sentences</a>
+            <span aria-hidden="true">|</span>
+            <a href="/privacy-policy">Privacy</a>
+            <span aria-hidden="true">|</span>
+            <a href="/contact">Contact</a>
+          </div>
         </div>
-      </div>
-    </footer>
+      </footer>
+    )}
   </body>
 </html>

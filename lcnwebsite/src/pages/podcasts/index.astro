@@ -13,7 +13,7 @@ const posts = (await getCollection('blog'))
 const postSlug = (id: string) => id.replace(/\.(md|mdx)$/i, '');
 ---
 
-<BaseLayout title="Podcasts | LevelChinese News" description="Chinese news podcast episodes from LevelChinese News." image="/images/podcast-cover.jpg">
+<BaseLayout title="Podcasts | LevelChinese News" description="Chinese news podcast episodes from LevelChinese News." image="/images/podcast-cover.jpg" hideFooter>
   <section class="container news-wrap">
     <h1>Podcasts <a class="rss-link" href="/podcasts/rss.xml">RSS</a></h1>
     {
